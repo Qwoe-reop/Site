@@ -1,0 +1,2324 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>СЕКТОР D-4 · НОЧНАЯ СМЕНА</title>
+<style>
+  :root { --ink:#d8dbe0; --dim:#767d89; --warn:#ff6b4a; --ok:#7ee0a8; --bg:#07080b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink);
+    font-family:"Consolas","Cascadia Mono","Segoe UI Mono",ui-monospace,monospace;
+    user-select:none; -webkit-user-select:none; }
+  #cv { display:block; width:100vw; height:100vh; cursor:crosshair; }
+  #ui { position:fixed; inset:0; pointer-events:none; }
+  .screen { position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    padding:24px; pointer-events:auto;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.34) 0 1px, transparent 1px 3px),
+      radial-gradient(130% 100% at 50% 0%, rgba(22,26,36,.94) 0%, rgba(4,5,8,.985) 72%); }
+  .screen.on { display:flex; }
+  .panel { width:min(780px,94vw); padding:32px 38px 28px; position:relative;
+    border:1px solid rgba(150,160,180,.16);
+    background:linear-gradient(180deg, rgba(15,17,23,.95), rgba(8,9,13,.97));
+    box-shadow:0 40px 110px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.03); }
+  .panel::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 4px); }
+  .kicker { font-size:10px; letter-spacing:.44em; color:var(--dim); text-transform:uppercase; margin-bottom:13px; }
+  h1 { font-size:clamp(24px,4.2vw,44px); font-weight:700; letter-spacing:.05em; line-height:1.05; margin-bottom:9px;
+    text-shadow:2px 0 0 rgba(255,60,40,.14), -2px 0 0 rgba(60,140,255,.12); }
+  h2 { font-size:clamp(18px,2.6vw,28px); font-weight:700; letter-spacing:.07em; margin-bottom:10px; }
+  .lead { font-size:13px; line-height:1.65; color:#a8aeb9; margin-bottom:18px; max-width:60ch; }
+  .rule { height:1px; background:linear-gradient(90deg, rgba(160,170,190,.3), transparent); margin:16px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px 22px; margin-bottom:20px; }
+  .ctl { display:flex; align-items:baseline; gap:10px; font-size:12px; color:#9aa1ad; }
+  .key { flex:0 0 auto; min-width:34px; padding:3px 7px; text-align:center; font-size:11px; font-weight:700;
+    color:#e6e9ee; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.13);
+    border-bottom-width:2px; border-radius:4px; letter-spacing:.04em; }
+  .warn { color:#ffb3a2; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:13px 26px; font:inherit; font-size:13px;
+    font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#0a0c10; cursor:pointer;
+    background:linear-gradient(180deg,#e9edf4,#b9c0cd); border:0; border-radius:3px;
+    box-shadow:0 8px 26px rgba(190,205,235,.16); transition:transform .12s ease, box-shadow .12s ease, filter .12s; }
+  .btn:hover { transform:translateY(-1px); filter:brightness(1.07); box-shadow:0 12px 34px rgba(190,205,235,.24); }
+  .btn:active { transform:translateY(1px); }
+  .btn.ghost { background:transparent; color:#aeb4c0; border:1px solid rgba(170,180,200,.24); box-shadow:none; }
+  .btn.ghost:hover { color:#e6e9ee; border-color:rgba(200,210,230,.45); }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px 18px; margin:16px 0 22px; }
+  .stat { font-size:11px; letter-spacing:.14em; color:var(--dim); text-transform:uppercase; }
+  .stat b { display:block; font-size:20px; letter-spacing:.02em; color:#e9ecf1; margin-top:3px; font-weight:700; }
+  .brief { font-size:12.5px; line-height:1.7; color:#98a0ab; border-left:2px solid rgba(255,107,74,.5);
+    padding:2px 0 2px 14px; margin-bottom:20px; }
+  .brief em { color:#ffb3a2; font-style:normal; font-weight:700; }
+  .stamp { position:absolute; top:14px; right:18px; font-size:10px; letter-spacing:.3em; color:rgba(255,107,74,.55); }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ui">
+  <div class="screen on" id="scrStart">
+    <div class="panel">
+      <div class="stamp">КОНФИДЕНЦИАЛЬНО · УР.3</div>
+      <div class="kicker">Фонд SCP · зона обслуживания D-4</div>
+      <h1>НОЧНАЯ СМЕНА</h1>
+      <p class="lead">02:41. Аварийное отключение, резервное питание, половина секторов во тьме. Твоя задача — убрать биологические и аномальные загрязнения во всём крыле и вернуться к грузовому лифту E-7.</p>
+      <div class="brief">
+        Инцидент с <em>SCP-106</em> оставил коррозионные следы в караульном блоке. <em>SCP-173</em> остаётся в камере D-4: держи статую в луче фонарика и <em>не моргай дольше, чем позволяет шкала</em>. Тень в коридорах реагирует на шум — бег и швабра звучат громко, свет её отпугивает.
+      </div>
+      <div class="grid">
+        <div class="ctl"><span class="key">W A S D</span> ходьба</div>
+        <div class="ctl"><span class="key">Shift</span> бег (шумно)</div>
+        <div class="ctl"><span class="key">Мышь</span> поворот / луч</div>
+        <div class="ctl"><span class="key">ЛКМ</span> тереть шваброй</div>
+        <div class="ctl"><span class="key">E</span> двери · станции</div>
+        <div class="ctl"><span class="key">F</span> фонарик вкл/выкл</div>
+        <div class="ctl"><span class="key">Space</span> / <span class="key">Q</span> моргнуть</div>
+        <div class="ctl"><span class="key">Esc</span> пауза · <span class="key">M</span> звук</div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnStart">Начать смену</button>
+        <span class="ctl" style="color:#6d7480">наушники рекомендуются</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="scrPause">
+    <div class="panel">
+      <div class="kicker">Смена приостановлена</div>
+      <h2>ПАУЗА</h2>
+      <p class="lead">Комплекс никуда не денется. Помни: фонарик садится, химия кончается, а моргать бесконечно нельзя.</p>
+      <div class="row">
+        <button class="btn" id="btnResume">Продолжить</button>
+        <button class="btn ghost" id="btnRestartP">Начать заново</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="scrDead">
+    <div class="panel">
+      <div class="stamp" style="color:rgba(255,80,60,.7)">СВЯЗЬ ПОТЕРЯНА</div>
+      <div class="kicker">Инцидент в секторе D-4</div>
+      <h2 id="deadTitle">СМЕНА ПРЕРВАНА</h2>
+      <p class="lead" id="deadCause">Персонал обнаружен мёртвым.</p>
+      <div class="stats" id="deadStats"></div>
+      <div class="row">
+        <button class="btn" id="btnRetry">Мгновенный перезапуск</button>
+        <span class="ctl" style="color:#6d7480">или клавиша R</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="scrWin">
+    <div class="panel">
+      <div class="stamp" style="color:rgba(126,224,168,.7)">СЕКТОР ЗАКРЫТ</div>
+      <div class="kicker">Отчёт о выполненной работе</div>
+      <h2>СМЕНА ЗАКРЫТА</h2>
+      <p class="lead">Загрязнение устранено полностью, лифт E-7 вывел тебя на уровень безопасности. Дежурный оператор заносит сектор в журнал как «чисто».</p>
+      <div class="stats" id="winStats"></div>
+      <div class="row">
+        <button class="btn" id="btnAgain">Новая смена</button>
+        <span class="ctl" style="color:#6d7480">или клавиша R</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+
+// ============ БАЛАНС / СКОРОСТЬ АНОМАЛИЙ / КОЛИЧЕСТВО ГРЯЗИ ============
+const CFG = {
+  TILE: 32, MW: 68, MH: 44,
+
+  // игрок
+  walkSpeed: 136, runSpeed: 214, accel: 1400, friction: 1600,
+  staminaMax: 100, staminaDrain: 27, staminaRegen: 16, staminaMinRun: 12,
+  healthMax: 100,
+
+  // уборка и расходники
+  cleanRate: 0.66,
+  cleanReach: 54,
+  detergentMax: 100, detergentUse: 8.2,
+  batteryMax: 100, batteryUse: 2.9,
+
+  // моргание: blinkDrain — фоновый расход, blinkDrainWatch — при слежении за 173
+  blinkMax: 1, blinkDrain: 0.072, blinkDrainWatch: 0.235, blinkRecover: 0.9, blinkLockMs: 250,
+
+  // грязь: contamCount — сколько пятен спавнить, spacing — минимальный разброс
+  contamCount: 26,
+  contamMinDist: 210,
+  contamSpacing: 96,
+  slimeSlow: 0.5,
+  blackDps: 3.2,
+
+  // SCP-173: cone — ширина удержания лучом, lungeScale — доля дистанции за рывок
+  s173Cone: 0.44,
+  s173LungeScale: 0.6,
+  s173LungeMin: 44,
+  s173LungeMax: 258,
+  s173Cooldown: 0.33,
+  s173Kill: 21,
+  s173Speed: 150,
+
+  // тень: noiseBoost — насколько шум ускоряет, aggroNoise — порог агрессии
+  shadowSpeed: 76,
+  shadowNoiseBoost: 2.0,
+  shadowAggroNoise: 0.32,
+  shadowAggroRange: 430,
+  shadowDamage: 15,
+  shadowFleeRange: 300,
+  shadowFleeSpeed: 190,
+
+  // двери и свет
+  doorSpeed: 1.3,
+  doorAutoClose: 7.0,
+  doorNoise: 0.8,
+  coneHalf: 0.42,
+  coneRange: 640,
+  nearRadius: 104,
+  ambient: [20, 24, 34],
+  lightScale: 0.5,
+};
+// ======================================================================
+
+const UTIL = {
+  clamp: (v, a, b) => v < a ? a : v > b ? b : v,
+  lerp: (a, b, t) => a + (b - a) * t,
+  dist: (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by),
+  angDiff: (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; },
+  mulberry32: (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; },
+  fmtTime: (s) => { const m = Math.floor(s / 60); return m + ':' + String(Math.floor(s % 60)).padStart(2, '0'); },
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d', { alpha: false });
+let VW = 0, VH = 0, DPR = 1;
+const LM = document.createElement('canvas');
+const lctx = LM.getContext('2d', { alpha: false });
+const NOISE = document.createElement('canvas');
+NOISE.width = 160; NOISE.height = 90;
+const nctx = NOISE.getContext('2d');
+const vigCv = document.createElement('canvas');
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  VW = Math.max(320, Math.floor(window.innerWidth));
+  VH = Math.max(240, Math.floor(window.innerHeight));
+  cv.width = Math.floor(VW * DPR); cv.height = Math.floor(VH * DPR);
+  cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  LM.width = Math.max(2, Math.ceil(VW * CFG.lightScale));
+  LM.height = Math.max(2, Math.ceil(VH * CFG.lightScale));
+  vigCv.width = VW; vigCv.height = VH;
+  const vg = vigCv.getContext('2d');
+  vg.clearRect(0, 0, VW, VH);
+  const g = vg.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.18, VW / 2, VH / 2, Math.max(VW, VH) * 0.78);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.62, 'rgba(0,0,0,0.28)');
+  g.addColorStop(1, 'rgba(0,0,0,0.86)');
+  vg.fillStyle = g; vg.fillRect(0, 0, VW, VH);
+  scanPattern = makeScanPattern();
+}
+
+let scanPattern = null;
+function makeScanPattern() {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 4;
+  const x = c.getContext('2d');
+  x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 4, 4);
+  x.fillStyle = 'rgba(0,0,0,0.20)'; x.fillRect(0, 0, 4, 1);
+  x.fillStyle = 'rgba(255,255,255,0.012)'; x.fillRect(0, 2, 4, 1);
+  return ctx.createPattern(c, 'repeat');
+}
+
+window.addEventListener('resize', resize);
+
+const ROOMS = [
+  { id: 'lobby', name: 'ХОЛЛ ЛИФТА E-7', code: 'E-7', x: 3, y: 19, w: 9, h: 8, metal: false, safe: true },
+  { id: 'storage', name: 'СКЛАД БТАРЕЙ', code: 'A-1', x: 8, y: 4, w: 12, h: 8, metal: true },
+  { id: 'containment', name: 'КАРАУЛ D-4', code: 'D-4', x: 28, y: 2, w: 18, h: 6, metal: true, danger: true },
+  { id: 'bio', name: 'БИОЛАБОРАТОРИЯ', code: 'B-2', x: 48, y: 2, w: 18, h: 10, metal: true, bio: true },
+  { id: 'utility', name: 'ПОДСОБКА ХИМИИ', code: 'C-1', x: 50, y: 18, w: 10, h: 10, metal: true },
+  { id: 'storagesouth', name: 'СЕКТОР ХРАНЕНИЯ', code: 'C-3', x: 26, y: 34, w: 16, h: 8, metal: false },
+  { id: 'quarantine', name: 'КАРАНТИН', code: 'F-0', x: 6, y: 30, w: 14, h: 10, metal: true, danger: true },
+];
+const CORRS = [
+  { id: 'c_main', name: 'КОРРИДОР D', code: 'D', x: 12, y: 21, w: 20, h: 4, metal: true, corr: true },
+  { id: 'c_hub_n', name: 'ШАХТА СЕВЕР', code: 'D-1', x: 35, y: 8, w: 4, h: 9, metal: true, corr: true },
+  { id: 'c_hub_e', name: 'КОРРИДОР C', code: 'C', x: 42, y: 21, w: 8, h: 4, metal: true, corr: true },
+  { id: 'c_ne', name: 'ВОСХОД B', code: 'B-1', x: 54, y: 12, w: 4, h: 6, metal: true, corr: true },
+  { id: 'c_west', name: 'СПУСК A', code: 'A-2', x: 12, y: 12, w: 4, h: 9, metal: true, corr: true },
+  { id: 'c_hub_s', name: 'СПУСК C', code: 'C-2', x: 35, y: 29, w: 4, h: 5, metal: true, corr: true },
+  { id: 'c_sw', name: 'КОРРИДОР F', code: 'F-1', x: 20, y: 33, w: 6, h: 3, metal: true, corr: true },
+  { id: 'c_q', name: 'ЛИФТОВОЙ СПУСК', code: 'E-8', x: 8, y: 27, w: 3, h: 3, metal: true, corr: true },
+];
+const HUB = { id: 'hub', name: 'ЦЕНТРАЛЬНАЯ ШАХТА', code: 'D-2', x: 32, y: 17, w: 10, h: 12, metal: false };
+const ALL = [...ROOMS, HUB, ...CORRS];
+
+const T = CFG.TILE, MW = CFG.MW, MH = CFG.MH;
+const grid = new Uint8Array(MW * MH);
+const owner = new Int16Array(MW * MH).fill(-1);
+const mat = new Uint8Array(MW * MH);
+const gi = (tx, ty) => ty * MW + tx;
+const inB = (tx, ty) => tx >= 0 && ty >= 0 && tx < MW && ty < MH;
+const isFloor = (tx, ty) => inB(tx, ty) && grid[gi(tx, ty)] === 1;
+const isSolidTile = (tx, ty) => !inB(tx, ty) || grid[gi(tx, ty)] === 0;
+
+function carve(r, idx) {
+  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+    if (!inB(x, y)) continue;
+    grid[gi(x, y)] = 1; owner[gi(x, y)] = idx;
+  }
+}
+ALL.forEach((r, i) => carve(r, i));
+
+function hash2(x, y) {
+  let h = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
+  h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16;
+  return ((h >>> 0) % 100000) / 100000;
+}
+
+for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+  if (grid[gi(x, y)] === 1) { mat[gi(x, y)] = ALL[owner[gi(x, y)]].metal ? 2 : 1; continue; }
+  let metal = false;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nx = x + dx, ny = y + dy;
+    if (isFloor(nx, ny) && ALL[owner[gi(nx, ny)]].metal) { metal = true; break; }
+  }
+  mat[gi(x, y)] = metal ? 3 : 0;
+}
+
+function roomOfTile(tx, ty) { return isFloor(tx, ty) ? ALL[owner[gi(tx, ty)]] : null; }
+function roomOfWorld(wx, wy) { return roomOfTile(Math.floor(wx / T), Math.floor(wy / T)); }
+function roomById(id) { return ALL.find((r) => r.id === id); }
+
+const DOOR_DEFS = [
+  { a: 'v', c: 12, r0: 21, r1: 24, blast: false },
+  { a: 'v', c: 32, r0: 21, r1: 24, blast: false },
+  { a: 'h', c: 17, r0: 35, r1: 38, blast: false },
+  { a: 'h', c: 8, r0: 35, r1: 38, blast: true },
+  { a: 'v', c: 42, r0: 21, r1: 24, blast: false },
+  { a: 'v', c: 50, r0: 21, r1: 24, blast: true },
+  { a: 'h', c: 18, r0: 54, r1: 57, blast: false },
+  { a: 'h', c: 12, r0: 54, r1: 57, blast: false },
+  { a: 'h', c: 12, r0: 12, r1: 15, blast: false },
+  { a: 'h', c: 21, r0: 12, r1: 15, blast: false },
+  { a: 'h', c: 29, r0: 35, r1: 38, blast: false },
+  { a: 'h', c: 34, r0: 35, r1: 38, blast: false },
+  { a: 'v', c: 26, r0: 34, r1: 35, blast: true },
+  { a: 'v', c: 20, r0: 33, r1: 35, blast: false },
+  { a: 'h', c: 27, r0: 8, r1: 10, blast: false },
+  { a: 'h', c: 30, r0: 8, r1: 10, blast: true },
+];
+
+const doors = DOOR_DEFS.map((d, i) => {
+  const o = {};
+  o.id = i; o.blast = d.blast; o.axis = d.a === 'v' ? 'y' : 'x';
+  if (d.a === 'v') {
+    o.x = d.c * T - 7; o.y = d.r0 * T; o.w = 14; o.h = (d.r1 - d.r0 + 1) * T;
+    o.px = d.c * T - 7; o.py = (d.r0 + d.r1) / 2 * T;
+  } else {
+    o.x = d.r0 * T; o.y = d.c * T - 7; o.w = (d.r1 - d.r0 + 1) * T; o.h = 14;
+    o.px = (d.r0 + d.r1) / 2 * T; o.py = d.c * T - 7;
+  }
+  o.open = 0; o.want = 0; o.timer = 0; o.used = false; o.seed = hash2(d.c, d.r0) * 100;
+  return o;
+});
+
+function doorPanels(d) {
+  if (d.open > 0.94) return [];
+  const span = (d.axis === 'y' ? d.h : d.w) * (1 - d.open) / 2;
+  if (span < 2) return [];
+  if (d.axis === 'y') {
+    return [
+      { x: d.x, y: d.y, w: d.w, h: span },
+      { x: d.x, y: d.y + d.h - span, w: d.w, h: span },
+    ];
+  }
+  return [
+    { x: d.x, y: d.y, w: span, h: d.h },
+    { x: d.x + d.w - span, y: d.y, w: span, h: d.h },
+  ];
+}
+
+const blocked = new Uint8Array(MW * MH);
+function rebuildBlocked() {
+  blocked.fill(0);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (isSolidTile(x, y)) blocked[gi(x, y)] = 1;
+  for (const d of doors) {
+    if (d.open >= 0.6) continue;
+    const tx0 = Math.floor(d.x / T), ty0 = Math.floor(d.y / T);
+    const tx1 = Math.floor((d.x + d.w - 1) / T), ty1 = Math.floor((d.y + d.h - 1) / T);
+    for (let y = ty0; y <= ty1; y++) for (let x = tx0; x <= tx1; x++) if (inB(x, y)) blocked[gi(x, y)] = 1;
+  }
+}
+
+function solidPoint(wx, wy, doorList) {
+  const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  if (isSolidTile(tx, ty)) return true;
+  for (const d of doorList) {
+    if (d.open > 0.94) continue;
+    const ps = doorPanels(d);
+    for (const p of ps) if (wx >= p.x && wx <= p.x + p.w && wy >= p.y && wy <= p.y + p.h) return true;
+  }
+  return false;
+}
+function solidNear(wx, wy) { return solidPoint(wx, wy, doors); }
+
+const LAMPS = [];
+function buildLamps() {
+  LAMPS.length = 0;
+  for (const r of ALL) {
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    if (r.corr) {
+      const horiz = r.w >= r.h;
+      const len = horiz ? r.w : r.h;
+      const step = 5;
+      for (let k = 1; k < len; k += step) {
+        const t = k / len;
+        LAMPS.push(lamp(
+          horiz ? (r.x + t * r.w) * T : cx * T,
+          horiz ? cy * T : (r.y + t * r.h) * T,
+          210 + hash2(r.x, r.y + k) * 40,
+          0.4 + hash2(k, r.x) * 0.5
+        ));
+      }
+    } else {
+      const nx = Math.max(1, Math.round(r.w / 6)), ny = Math.max(1, Math.round(r.h / 6));
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        LAMPS.push(lamp(
+          (r.x + (i + 0.5) * r.w / nx) * T,
+          (r.y + (j + 0.5) * r.h / ny) * T,
+          250 + hash2(r.x + i, r.y + j) * 70,
+          r.danger ? 0.32 : 0.55 + hash2(i, j) * 0.4
+        ));
+      }
+    }
+  }
+}
+function lamp(x, y, r, base) {
+  return { x, y, r, base, level: base, flick: 0, dead: false, phase: Math.random() * 6.28, red: false };
+}
+buildLamps();
+LAMPS.filter((l) => l.x > roomById('containment').x * T && l.x < (roomById('containment').x + roomById('containment').w) * T
+  && l.y < (roomById('containment').y + roomById('containment').h) * T).forEach((l) => { l.red = true; l.base *= 0.7; });
+
+const mapCv = document.createElement('canvas');
+mapCv.width = MW * T; mapCv.height = MH * T;
+const decalCv = document.createElement('canvas');
+decalCv.width = MW * T; decalCv.height = MH * T;
+
+function buildMap() {
+  const m = mapCv.getContext('2d');
+  m.clearRect(0, 0, mapCv.width, mapCv.height);
+  m.fillStyle = '#08090c'; m.fillRect(0, 0, mapCv.width, mapCv.height);
+
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const g = gi(x, y), mm = mat[g], px = x * T, py = y * T;
+    if (grid[g] === 1) {
+      const r = ALL[owner[g]];
+      if (mm === 2) {
+        m.fillStyle = '#23262c'; m.fillRect(px, py, T, T);
+        m.strokeStyle = 'rgba(255,255,255,0.035)'; m.lineWidth = 1;
+        for (let k = 0; k < T; k += 6) { m.beginPath(); m.moveTo(px + k + 0.5, py); m.lineTo(px + k + 0.5, py + T); m.stroke(); }
+        m.strokeStyle = 'rgba(0,0,0,0.42)';
+        m.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1);
+        m.fillStyle = 'rgba(0,0,0,0.30)';
+        for (let k = 0; k < 3; k++) {
+          const hx = px + hash2(x * 3 + k, y) * T, hy = py + hash2(x, y * 3 + k) * T;
+          m.beginPath(); m.arc(hx, hy, 1.3, 0, 6.283); m.fill();
+        }
+      } else {
+        const n = hash2(x, y);
+        const base = 30 + Math.floor(n * 9);
+        m.fillStyle = 'rgb(' + (base + 4) + ',' + (base + 2) + ',' + (base - 1) + ')';
+        m.fillRect(px, py, T, T);
+        m.strokeStyle = 'rgba(0,0,0,0.30)'; m.lineWidth = 1;
+        m.beginPath(); m.moveTo(px + 0.5, py); m.lineTo(px + 0.5, py + T);
+        m.moveTo(px, py + 0.5); m.lineTo(px + T, py + 0.5); m.stroke();
+        m.fillStyle = 'rgba(255,255,255,0.022)';
+        m.fillRect(px + 2, py + 2, T - 4, 2);
+        if (n > 0.86) {
+          m.strokeStyle = 'rgba(0,0,0,0.4)'; m.lineWidth = 1.1;
+          m.beginPath();
+          let cx = px + hash2(x + 1, y) * T, cy = py + hash2(x, y + 1) * T;
+          m.moveTo(cx, cy);
+          for (let k = 0; k < 4; k++) { cx += (hash2(x + k, y + k) - 0.5) * 22; cy += (hash2(x + k, y - k) - 0.5) * 22; m.lineTo(cx, cy); }
+          m.stroke();
+        }
+        if (hash2(x + 7, y + 3) > 0.93) {
+          m.fillStyle = 'rgba(14,15,17,0.55)';
+          m.beginPath(); m.ellipse(px + T * 0.5, py + T * 0.5, T * 0.42, T * 0.3, hash2(x, y) * 3, 0, 6.283); m.fill();
+        }
+      }
+      if (r.danger && hash2(x * 5, y * 5) > 0.72) claw(m, px + hash2(x, y * 2) * T * 0.6, py + hash2(x * 2, y) * T * 0.6, hash2(x + y, 1) * 6.283);
+      if (hash2(x * 11, y * 13) > 0.955) stain(m, px + T / 2, py + T / 2, 8 + hash2(x, y) * 12, 'rgba(52,14,14,0.5)');
+    } else {
+      if (mm === 3) {
+        m.fillStyle = '#171a20'; m.fillRect(px, py, T, T);
+        m.fillStyle = 'rgba(255,255,255,0.03)'; m.fillRect(px, py, T, 3);
+        m.strokeStyle = 'rgba(0,0,0,0.5)'; m.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1);
+        if (hash2(x, y) > 0.8) {
+          m.fillStyle = 'rgba(90,100,115,0.22)';
+          for (let k = 0; k < 4; k++) m.fillRect(px + 6, py + 6 + k * 5, T - 12, 2);
+        }
+      } else {
+        const n = hash2(x * 2, y * 2);
+        const b = 17 + Math.floor(n * 7);
+        m.fillStyle = 'rgb(' + b + ',' + (b + 1) + ',' + (b + 3) + ')';
+        m.fillRect(px, py, T, T);
+        m.strokeStyle = 'rgba(0,0,0,0.34)'; m.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1);
+        if (n > 0.9) { m.fillStyle = 'rgba(0,0,0,0.3)'; m.beginPath(); m.arc(px + n * T, py + hash2(y, x) * T, 3, 0, 6.283); m.fill(); }
+      }
+    }
+  }
+
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    if (!isFloor(x, y)) continue;
+    const px = x * T, py = y * T;
+    const edges = [[0, -1, 0, 0, T, 12, 'v'], [0, 1, 0, T - 12, T, 12, 'vd'], [-1, 0, 0, 0, 12, T, 'h'], [1, 0, T - 12, 0, 12, T, 'hd']];
+    for (const [dx, dy, ox, oy, ww, hh, dir] of edges) {
+      if (!isSolidTile(x + dx, y + dy)) continue;
+      const gx = px + ox, gy = py + oy;
+      const g = m.createLinearGradient(
+        dir[0] === 'v' ? gx : gx + (dx < 0 ? 0 : ww), dir[0] === 'v' ? gy : gy + (dy < 0 ? 0 : hh),
+        dir[0] === 'v' ? gx : gx + (dx < 0 ? ww : 0), dir[0] === 'v' ? gy + (dy < 0 ? hh : 0) : gy
+      );
+      g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = g; m.fillRect(gx, gy, ww, hh);
+      m.fillStyle = mat[gi(x + dx, y + dy)] === 3 ? 'rgba(120,132,152,0.16)' : 'rgba(96,100,110,0.10)';
+      if (dir[0] === 'v') m.fillRect(px, dy < 0 ? py : py + T - 2, T, 2);
+      else m.fillRect(dx < 0 ? px : px + T - 2, py, 2, T);
+    }
+  }
+
+  for (const d of doors) {
+    const horiz = d.axis === 'x';
+    m.save();
+    m.translate(d.x + d.w / 2, d.y + d.h / 2);
+    if (!horiz) m.rotate(Math.PI / 2);
+    const len = d.w;
+    for (let k = -len / 2; k < len / 2; k += 16) {
+      m.fillStyle = (Math.floor(k / 16) % 2) ? 'rgba(196,158,40,0.30)' : 'rgba(24,25,28,0.42)';
+      m.fillRect(k, -9, 16, 4); m.fillRect(k, 5, 16, 4);
+    }
+    m.restore();
+    m.fillStyle = 'rgba(0,0,0,0.35)';
+    m.fillRect(d.x - 2, d.y - 2, d.w + 4, d.h + 4);
+  }
+
+  for (const r of ALL) {
+    if (r.corr) continue;
+    const sx = (r.x + 0.6) * T, sy = (r.y + r.h - 1.4) * T;
+    stencil(m, r.code, sx, sy, 15, 'rgba(150,160,178,0.20)');
+    stencil(m, r.name, sx, sy + 15, 9, 'rgba(130,140,158,0.15)');
+  }
+  for (const r of CORRS) {
+    stencil(m, r.code, (r.x + 0.4) * T, (r.y + 0.5) * T, 11, 'rgba(140,150,168,0.16)');
+  }
+
+  const cont = roomById('containment');
+  for (let y = cont.y; y < cont.y + cont.h; y++) for (let x = cont.x; x < cont.x + cont.w; x++) {
+    if (!isFloor(x, y)) continue;
+    if (hash2(x * 13, y * 17) > 0.55) claw(mapCv.getContext('2d'), x * T + hash2(x, y) * 20, y * T + hash2(y, x) * 20, hash2(x + y, 9) * 6.283);
+  }
+  const q = roomById('quarantine');
+  const mc2 = mapCv.getContext('2d');
+  for (let k = 0; k < 9; k++) stain(mc2, (q.x + 1 + hash2(k, 3) * (q.w - 2)) * T, (q.y + 1 + hash2(3, k) * (q.h - 2)) * T, 10 + hash2(k, k) * 16, 'rgba(28,34,22,0.5)');
+}
+
+function claw(m, x, y, a) {
+  m.save(); m.translate(x, y); m.rotate(a);
+  m.strokeStyle = 'rgba(8,8,10,0.66)'; m.lineCap = 'round';
+  for (let k = 0; k < 4; k++) {
+    m.lineWidth = 1 + hash2(k, x) * 0.9;
+    m.beginPath(); m.moveTo(k * 3.4, -9); m.quadraticCurveTo(k * 3.4 + 2.5, 0, k * 3.4 + 0.5, 10); m.stroke();
+  }
+  m.restore();
+}
+function stain(m, x, y, r, col) {
+  m.save(); m.fillStyle = col;
+  m.beginPath();
+  for (let a = 0; a < 6.283; a += 0.4) {
+    const rr = r * (0.62 + hash2(Math.floor(a * 10), Math.floor(x)) * 0.5);
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.75;
+    a === 0 ? m.moveTo(px, py) : m.lineTo(px, py);
+  }
+  m.closePath(); m.fill(); m.restore();
+}
+function stencil(m, text, x, y, size, col) {
+  m.save();
+  m.font = '700 ' + size + 'px "Consolas","Segoe UI Mono",monospace';
+  m.fillStyle = col; m.textBaseline = 'top';
+  m.letterSpacing = '3px';
+  m.fillText(text, x, y);
+  m.restore();
+}
+
+buildMap();
+
+const flow = new Int32Array(MW * MH);
+const bfsQ = new Int32Array(MW * MH);
+function computeFlow(tx, ty, pass) {
+  flow.fill(-1);
+  if (!inB(tx, ty) || !pass(tx, ty)) return;
+  let head = 0, tail = 0;
+  flow[gi(tx, ty)] = 0; bfsQ[tail++] = gi(tx, ty);
+  while (head < tail) {
+    const cur = bfsQ[head++], d = flow[cur];
+    const cx = cur % MW, cy = (cur / MW) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (!inB(nx, ny)) continue;
+      const ng = gi(nx, ny);
+      if (flow[ng] !== -1 || !pass(nx, ny)) continue;
+      flow[ng] = d + 1; bfsQ[tail++] = ng;
+    }
+  }
+}
+const passAnomaly = (tx, ty) => !blocked[gi(tx, ty)];
+
+function flowToward(fromX, fromY, toX, toY, dirOut) {
+  const fx = Math.floor(fromX / T), fy = Math.floor(fromY / T);
+  if (!inB(fx, fy) || blocked[gi(fx, fy)]) return false;
+  computeFlow(fx, fy, passAnomaly);
+  let bestD = Infinity, bx = fx, by = fy;
+  const txc = Math.floor(toX / T), tyc = Math.floor(toY / T);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const g = gi(x, y);
+    if (flow[g] < 0) continue;
+    const d = (x - txc) * (x - txc) + (y - tyc) * (y - tyc);
+    if (d < bestD) { bestD = d; bx = x; by = y; }
+  }
+  if (bx === fx && by === fy) {
+    const dx = toX - fromX, dy = toY - fromY;
+    const l = Math.hypot(dx, dy);
+    if (l < 1) { dirOut.x = 0; dirOut.y = 0; return false; }
+    if (rayClear(fromX, fromY, fromX + dx / l * 24, fromY + dy / l * 24, 8)) { dirOut.x = dx / l; dirOut.y = dy / l; return true; }
+    return false;
+  }
+  computeFlow(bx, by, passAnomaly);
+  return flowDir(fromX, fromY, dirOut);
+}
+function flowDir(wx, wy, out) {
+  const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  if (!inB(tx, ty)) { out.x = 0; out.y = 0; return false; }
+  let best = flow[gi(tx, ty)], bx = tx, by = ty;
+  if (best < 0) return false;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nx = tx + dx, ny = ty + dy;
+    if (!inB(nx, ny)) continue;
+    const v = flow[gi(nx, ny)];
+    if (v >= 0 && v < best) { best = v; bx = nx; by = ny; }
+  }
+  if (bx === tx && by === ty) { out.x = 0; out.y = 0; return false; }
+  const dx = (bx + 0.5) * T - wx, dy = (by + 0.5) * T - wy;
+  const l = Math.hypot(dx, dy) || 1;
+  out.x = dx / l; out.y = dy / l;
+  return true;
+}
+
+const player = {
+  x: 0, y: 0, vx: 0, vy: 0, r: 11, ang: 0,
+  hp: CFG.healthMax, stamina: CFG.staminaMax, detergent: CFG.detergentMax, battery: CFG.batteryMax,
+  blink: CFG.blinkMax, blinking: 0, forceBlink: false,
+  lightOn: true, running: false, moving: 0, stepPhase: 0, lastStep: 0,
+  noise: 0, mopSwing: 0, cleaning: false, slow: 1, hurt: 0, dist: 0, blinks: 0,
+  sprayHeat: 0, dead: false,
+};
+const statue = {
+  x: 0, y: 0, r: 15, w: 30, h: 34, seen: false, cool: 0, lunge: 0, jitter: 0, alive: true,
+  lastSeenDist: 0, growl: 0, flowT: 0, dir: { x: 0, y: 0 }, kills: 0, snaps: 0,
+};
+const shadow = {
+  x: 0, y: 0, vx: 0, vy: 0, r: 15, mode: 'wander', flowT: 0, dir: { x: 0, y: 0 },
+  target: { x: 0, y: 0 }, aggro: 0, flee: 0, pulse: 0, alive: true, touch: 0, trail: 0,
+  hasDir: false, replan: true,
+};
+const elevator = { tx: 3, ty: 21, w: 3, h: 4, open: 0, calling: false, callT: 0, arrived: false };
+const stations = [];
+let contaminants = [];
+const particles = [];
+const PARTICLE_CAP = 900;
+
+const CONTAM = {
+  goo: { name: 'КРОВАВАЯ ЛУЖА', color: [72, 18, 20], rate: 1.0, use: 0.7, r0: 26 },
+  black: { name: 'КОРРОЗИЯ SCP-106', color: [16, 10, 22], rate: 0.72, use: 1.15, r0: 30 },
+  bio: { name: 'БИОЗАГРЯЗНЕНИЕ', color: [58, 76, 26], rate: 0.62, use: 1.4, r0: 28 },
+};
+
+function spawnParticle(x, y, vx, vy, life, size, col, kind) {
+  if (particles.length >= PARTICLE_CAP) particles.shift();
+  particles.push({ x, y, vx, vy, life, max: life, size, col, kind: kind || 'dot', spin: Math.random() * 6.28 });
+}
+
+function floorTilesReachable(sx, sy) {
+  const seen = new Uint8Array(MW * MH);
+  const q = [gi(Math.floor(sx / T), Math.floor(sy / T))];
+  seen[q[0]] = 1;
+  const out = [];
+  let head = 0;
+  while (head < q.length) {
+    const cur = q[head++], cx = cur % MW, cy = (cur / MW) | 0;
+    out.push([cx, cy]);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (!inB(nx, ny)) continue;
+      const ng = gi(nx, ny);
+      if (seen[ng] || grid[ng] !== 1) continue;
+      seen[ng] = 1; q.push(ng);
+    }
+  }
+  return out;
+}
+
+function initRun(seed) {
+  const rnd = UTIL.mulberry32(seed >>> 0);
+  const lobby = roomById('lobby');
+  player.x = (lobby.x + lobby.w * 0.6) * T;
+  player.y = (lobby.y + lobby.h / 2) * T;
+  player.vx = player.vy = 0; player.ang = 0;
+  player.hp = CFG.healthMax; player.stamina = CFG.staminaMax;
+  player.detergent = CFG.detergentMax; player.battery = CFG.batteryMax;
+  player.blink = CFG.blinkMax; player.blinking = 0; player.lightOn = true;
+  player.noise = 0; player.dead = false; player.dist = 0; player.blinks = 0;
+  player.hurt = 0; player.slow = 1; player.cleaning = false; player.moving = 0;
+
+  const cont = roomById('containment');
+  statue.x = (cont.x + cont.w / 2) * T;
+  statue.y = (cont.y + cont.h / 2) * T;
+  statue.seen = false; statue.cool = 0; statue.lunge = 0; statue.alive = true; statue.snaps = 0; statue.growl = 0;
+
+  const quar = roomById('quarantine');
+  shadow.x = (quar.x + quar.w / 2) * T;
+  shadow.y = (quar.y + quar.h / 2) * T;
+  shadow.mode = 'wander'; shadow.aggro = 0; shadow.flee = 0; shadow.alive = true; shadow.touch = 0;
+  shadow.vx = shadow.vy = 0; shadow.hasDir = false; shadow.replan = true; shadow.flowT = 0;
+
+  stations.length = 0;
+  const util = roomById('utility');
+  stations.push({ kind: 'chem', x: (util.x + util.w - 1.6) * T, y: (util.y + 1.8) * T, r: 20, label: 'СТАНЦИЯ ХИМИИ', t: 0 });
+  stations.push({ kind: 'water', x: (util.x + 1.6) * T, y: (util.y + util.h - 2.2) * T, r: 18, label: 'ВОДА / ПРОМЫВКА', t: 0 });
+  const sto = roomById('storage');
+  stations.push({ kind: 'battery', x: (sto.x + sto.w - 2.2) * T, y: (sto.y + sto.h - 2.4) * T, r: 18, label: 'ЯЩИК БАТАРЕЙ', t: 0 });
+  const hub = roomById('hub');
+  stations.push({ kind: 'chem', x: (hub.x + 1.4) * T, y: (hub.y + hub.h - 1.8) * T, r: 18, label: 'ДОЗИРАТОР C-2', t: 0 });
+
+  contaminants = [];
+  const reach = floorTilesReachable(player.x, player.y);
+  const cand = reach.filter(([tx, ty]) => {
+    const wx = (tx + 0.5) * T, wy = (ty + 0.5) * T;
+    if (UTIL.dist(wx, wy, player.x, player.y) < CFG.contamMinDist) return false;
+    if (tx >= elevator.tx && tx < elevator.tx + elevator.w && ty >= elevator.ty && ty < elevator.ty + elevator.h) return false;
+    for (const s of stations) if (UTIL.dist(wx, wy, s.x, s.y) < 70) return false;
+    return true;
+  }).sort(() => rnd() - 0.5);
+
+  const placed = [];
+  for (const [tx, ty] of cand) {
+    if (placed.length >= CFG.contamCount) break;
+    const wx = (tx + 0.5) * T + (rnd() - 0.5) * 12, wy = (ty + 0.5) * T + (rnd() - 0.5) * 12;
+    let ok = true;
+    for (const p of placed) if (UTIL.dist(wx, wy, p.x, p.y) < CFG.contamSpacing) { ok = false; break; }
+    if (!ok) continue;
+    const r = roomOfTile(tx, ty);
+    let type = 'goo';
+    if (r) {
+      if (r.bio) type = rnd() < 0.72 ? 'bio' : 'goo';
+      else if (r.danger) type = rnd() < 0.6 ? 'black' : (rnd() < 0.5 ? 'bio' : 'goo');
+      else if (r.corr) type = rnd() < 0.22 ? 'black' : 'goo';
+      else type = rnd() < 0.3 ? 'bio' : 'goo';
+    }
+    const def = CONTAM[type];
+    const rr = def.r0 * (0.75 + rnd() * 0.5);
+    placed.push({ x: wx, y: wy, r: rr, type, amt: 1, max: 1, seed: rnd() * 1000, scrub: 0, cleaned: false, wet: 1 });
+  }
+  contaminants = placed;
+
+  particles.length = 0;
+  const dctx = decalCv.getContext('2d');
+  dctx.clearRect(0, 0, decalCv.width, decalCv.height);
+  for (const d of doors) { d.open = 0; d.want = 0; d.timer = 0; d.used = false; }
+  rebuildBlocked();
+  elevator.open = 0; elevator.calling = false; elevator.callT = 0; elevator.arrived = false;
+  for (const l of LAMPS) { l.dead = false; l.level = l.base; l.flick = 0; }
+  run.time = 0; run.cleaned = 0; run.pct = 0; run.deathCause = '';
+  run.statueMoves = 0; run.shadowHits = 0;
+}
+
+function castCone(ox, oy, ang, half, range, rays, doorList) {
+  const pts = new Array(rays + 1);
+  for (let i = 0; i <= rays; i++) {
+    const a = ang - half + (2 * half) * (i / rays);
+    const cs = Math.cos(a), sn = Math.sin(a);
+    let hit = range;
+    for (let t = 7; t <= range; t += 7) {
+      if (solidPoint(ox + cs * t, oy + sn * t, doorList)) { hit = t; break; }
+    }
+    pts[i] = [ox + cs * hit, oy + sn * hit];
+  }
+  return pts;
+}
+
+function buildLight() {
+  const LS = CFG.lightScale;
+  lctx.setTransform(1, 0, 0, 1, 0, 0);
+  lctx.globalCompositeOperation = 'source-over';
+  const a = CFG.ambient;
+  lctx.fillStyle = 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')';
+  lctx.fillRect(0, 0, LM.width, LM.height);
+  lctx.setTransform(LS, 0, 0, LS, 0, 0);
+  lctx.globalCompositeOperation = 'lighter';
+
+  const blinkK = player.blinking > 0 ? 0.18 : 1;
+
+  for (const l of LAMPS) {
+    if (l.dead || l.level <= 0.01) continue;
+    const sx = l.x - cam.x, sy = l.y - cam.y;
+    if (sx < -l.r || sy < -l.r || sx > VW + l.r || sy > VH + l.r) continue;
+    const inten = l.level * blinkK;
+    const g = lctx.createRadialGradient(sx, sy, 0, sx, sy, l.r * (0.75 + inten * 0.35));
+    if (l.red) {
+      g.addColorStop(0, 'rgba(150,26,20,' + (0.62 * inten) + ')');
+      g.addColorStop(0.45, 'rgba(96,14,12,' + (0.3 * inten) + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+    } else {
+      g.addColorStop(0, 'rgba(214,224,236,' + (0.74 * inten) + ')');
+      g.addColorStop(0.32, 'rgba(150,166,190,' + (0.4 * inten) + ')');
+      g.addColorStop(0.7, 'rgba(70,80,100,' + (0.16 * inten) + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+    }
+    lctx.fillStyle = g;
+    lctx.beginPath(); lctx.arc(sx, sy, l.r * (0.75 + inten * 0.35), 0, 6.283); lctx.fill();
+  }
+
+  const px = player.x - cam.x, py = player.y - cam.y;
+  const ng = lctx.createRadialGradient(px, py, 0, px, py, CFG.nearRadius);
+  ng.addColorStop(0, 'rgba(120,132,152,' + (0.5 * blinkK) + ')');
+  ng.addColorStop(0.5, 'rgba(60,68,86,' + (0.22 * blinkK) + ')');
+  ng.addColorStop(1, 'rgba(0,0,0,0)');
+  lctx.fillStyle = ng;
+  lctx.beginPath(); lctx.arc(px, py, CFG.nearRadius, 0, 6.283); lctx.fill();
+
+  if (player.lightOn && player.battery > 0 && player.blinking <= 0) {
+    const flick = 0.9 + Math.sin(run.time * 41) * 0.04 + (player.battery < 18 ? Math.random() * 0.35 : 0);
+    const lowBat = UTIL.clamp(player.battery / 14, 0.35, 1);
+    const range = CFG.coneRange * lowBat;
+    const doorList = doors.filter((d) => d.open <= 0.94
+      && Math.abs(d.x + d.w / 2 - player.x) < range + 60 && Math.abs(d.y + d.h / 2 - player.y) < range + 60);
+    const RAYS = 66;
+    const outer = castCone(player.x, player.y, player.ang, CFG.coneHalf, range, RAYS, doorList);
+    const layers = [
+      { f: 1, alpha: 0.42, stop: 0.55 },
+      { f: 0.66, alpha: 0.5, stop: 0.62 },
+      { f: 0.32, alpha: 0.42, stop: 0.75 },
+    ];
+    for (const L of layers) {
+      let pts = outer;
+      if (L.f < 1) {
+        const a = Math.round(RAYS * (1 - L.f) / 2);
+        pts = outer.slice(a, RAYS - a + 1);
+      }
+      const g = lctx.createRadialGradient(px, py, 6, px, py, range);
+      g.addColorStop(0, 'rgba(255,250,232,' + (0.95 * flick) + ')');
+      g.addColorStop(0.14, 'rgba(246,238,214,' + (L.alpha * 1.5 * flick) + ')');
+      g.addColorStop(L.stop, 'rgba(190,196,180,' + (L.alpha * 0.55 * flick) + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      lctx.fillStyle = g;
+      lctx.beginPath();
+      lctx.moveTo(px, py);
+      for (const p of pts) lctx.lineTo(p[0] - cam.x, p[1] - cam.y);
+      lctx.closePath(); lctx.fill();
+    }
+  }
+
+  for (const s of stations) {
+    const sx = s.x - cam.x, sy = s.y - cam.y;
+    if (sx < -80 || sy < -80 || sx > VW + 80 || sy > VH + 80) continue;
+    const col = s.kind === 'battery' ? '255,206,86' : s.kind === 'water' ? '120,190,255' : '120,255,190';
+    const pulse = 0.5 + 0.5 * Math.sin(run.time * 2 + s.x * 0.02);
+    const g = lctx.createRadialGradient(sx, sy, 0, sx, sy, 74 + pulse * 12);
+    g.addColorStop(0, 'rgba(' + col + ',' + (0.34 + s.t * 0.5) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    lctx.fillStyle = g; lctx.beginPath(); lctx.arc(sx, sy, 74 + pulse * 12, 0, 6.283); lctx.fill();
+    s.t = Math.max(0, s.t - 0.016);
+  }
+
+  if (run.state === 'play' && statue.growl > 0.02) {
+    const sx = statue.x - cam.x, sy = statue.y - cam.y;
+    const g = lctx.createRadialGradient(sx, sy, 0, sx, sy, 150);
+    g.addColorStop(0, 'rgba(190,40,30,' + (0.2 * statue.growl) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    lctx.fillStyle = g; lctx.beginPath(); lctx.arc(sx, sy, 150, 0, 6.283); lctx.fill();
+  }
+
+  lctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+function drawContaminant(c) {
+  const def = CONTAM[c.type];
+  const col = def.color;
+  const k = c.amt / c.max;
+  const r = c.r * (0.35 + 0.65 * k);
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  const wob = Math.sin(run.time * 1.4 + c.seed) * 0.06;
+  ctx.scale(1 + wob, 1 - wob);
+  ctx.beginPath();
+  for (let a = 0; a < 6.283; a += 0.32) {
+    const rr = r * (0.72 + hash2(Math.floor(a * 8), Math.floor(c.seed * 100)) * 0.42);
+    const x = Math.cos(a) * rr, y = Math.sin(a) * rr * 0.82;
+    a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  if (c.type === 'black') {
+    g.addColorStop(0, 'rgba(' + (col[0] + 22) + ',' + (col[1] + 8) + ',' + (col[2] + 40) + ',0.96)');
+    g.addColorStop(0.6, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.92)');
+    g.addColorStop(1, 'rgba(6,4,10,0.55)');
+  } else if (c.type === 'bio') {
+    g.addColorStop(0, 'rgba(' + (col[0] + 60) + ',' + (col[1] + 70) + ',' + (col[2] + 20) + ',0.9)');
+    g.addColorStop(0.7, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.8)');
+    g.addColorStop(1, 'rgba(30,40,16,0.4)');
+  } else {
+    g.addColorStop(0, 'rgba(' + (col[0] + 46) + ',' + (col[1] + 12) + ',' + (col[2] + 12) + ',0.92)');
+    g.addColorStop(0.7, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.82)');
+    g.addColorStop(1, 'rgba(30,8,10,0.4)');
+  }
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+  if (c.type === 'black' && k > 0.1) {
+    ctx.strokeStyle = 'rgba(120,80,180,' + (0.22 * k) + ')';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      const a = c.seed + i * 1.05 + Math.sin(run.time * 0.9 + i) * 0.3;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6, Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15);
+      ctx.stroke();
+    }
+  }
+  if (c.type === 'bio' && k > 0.05) {
+    ctx.fillStyle = 'rgba(200,240,150,0.35)';
+    for (let i = 0; i < 7; i++) {
+      const a = c.seed * 2 + i * 0.9;
+      const rr = r * (0.2 + hash2(i, Math.floor(c.seed * 50)) * 0.7);
+      const s = 1 + Math.sin(run.time * 3 + i) * 0.5;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr * 0.8, Math.max(0.6, s), 0, 6.283); ctx.fill();
+    }
+  }
+  if (c.scrub > 0 && k > 0) {
+    ctx.strokeStyle = 'rgba(220,240,255,' + (0.16 * c.scrub) + ')';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const o = (i - 1.5) * r * 0.35;
+      ctx.beginPath(); ctx.moveTo(-r * 0.7, o); ctx.lineTo(r * 0.7, o + Math.sin(run.time * 8 + i) * 2); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawStation(s) {
+  ctx.save();
+  ctx.translate(s.x, s.y);
+  if (s.kind === 'battery') {
+    ctx.fillStyle = '#2a2416'; ctx.fillRect(-16, -13, 32, 26);
+    ctx.strokeStyle = '#6b5a24'; ctx.lineWidth = 2; ctx.strokeRect(-16, -13, 32, 26);
+    ctx.fillStyle = '#c9a63a';
+    for (let i = 0; i < 3; i++) { ctx.fillRect(-12 + i * 9, -8, 6, 16); ctx.fillStyle = '#3a3a3f'; ctx.fillRect(-12 + i * 9, -8, 6, 3); ctx.fillStyle = '#c9a63a'; }
+    ctx.strokeStyle = 'rgba(255,220,120,0.5)'; ctx.lineWidth = 1;
+    ctx.strokeRect(-19.5, -16.5, 39, 33);
+  } else if (s.kind === 'water') {
+    ctx.fillStyle = '#1b2430'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#4c6a86'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(120,190,255,' + (0.4 + 0.25 * Math.sin(run.time * 3)) + ')';
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#33404d'; ctx.fillRect(-2, -20, 4, 10);
+  } else {
+    ctx.fillStyle = '#16241c'; ctx.fillRect(-14, -18, 28, 36);
+    ctx.strokeStyle = '#3f7a58'; ctx.lineWidth = 2; ctx.strokeRect(-14, -18, 28, 36);
+    const lvl = s.kind === 'chem' ? player.detergent / CFG.detergentMax : 0.6;
+    ctx.fillStyle = 'rgba(126,224,168,0.55)';
+    ctx.fillRect(-11, 15 - 30 * Math.max(0.08, lvl), 22, 30 * Math.max(0.08, lvl));
+    ctx.fillStyle = '#0d1a12'; ctx.fillRect(-11, -15, 22, 4);
+    ctx.strokeStyle = 'rgba(126,224,168,0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(0, -26); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawDoor(d) {
+  const panels = doorPanels(d);
+  ctx.save();
+  for (const p of panels) {
+    const g = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h);
+    g.addColorStop(0, d.blast ? '#2c3238' : '#26292f');
+    g.addColorStop(0.5, d.blast ? '#3c444c' : '#31353c');
+    g.addColorStop(1, '#1c1f24');
+    ctx.fillStyle = g; ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1; ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(p.x, p.y, p.w, p.h); ctx.clip();
+    ctx.strokeStyle = d.blast ? 'rgba(200,160,40,0.32)' : 'rgba(160,170,180,0.14)';
+    ctx.lineWidth = 3;
+    const horiz = d.axis === 'x';
+    const span = horiz ? p.w + p.h : p.h + p.w;
+    for (let k = -span; k < span; k += 12) {
+      ctx.beginPath();
+      if (horiz) { ctx.moveTo(p.x + k, p.y); ctx.lineTo(p.x + k + p.h, p.y + p.h); }
+      else { ctx.moveTo(p.x, p.y + k); ctx.lineTo(p.x + p.w, p.y + k + p.w); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  const ledOn = d.open > 0.9;
+  const ledBusy = d.open > 0.02 && d.open < 0.98;
+  ctx.fillStyle = ledOn ? 'rgba(120,240,160,0.95)' : ledBusy ? (Math.sin(run.time * 18) > 0 ? 'rgba(255,200,80,0.95)' : 'rgba(80,60,20,0.7)') : 'rgba(240,80,60,0.9)';
+  ctx.beginPath(); ctx.arc(d.px, d.py, 3.2, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1;
+  ctx.strokeRect(d.px - 6, d.py - 6, 12, 12);
+  ctx.restore();
+}
+
+function drawElevator() {
+  const x = elevator.tx * T, y = elevator.ty * T, w = elevator.w * T, h = elevator.h * T;
+  ctx.save();
+  ctx.fillStyle = elevator.arrived ? 'rgba(60,72,66,0.55)' : 'rgba(22,24,28,0.75)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(150,160,175,0.35)'; ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  for (let k = 0; k < 6; k++) {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(x, y + k * (h / 6), w, 2);
+  }
+  const span = (1 - elevator.open) * w / 2;
+  if (span > 1) {
+    const g = ctx.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, '#31363d'); g.addColorStop(0.5, '#454b54'); g.addColorStop(1, '#2a2e34');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, span, h);
+    ctx.fillRect(x + w - span, y, span, h);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeRect(x + 0.5, y + 0.5, span - 1, h - 1);
+    ctx.strokeRect(x + w - span + 0.5, y + 0.5, span - 1, h - 1);
+    ctx.fillStyle = 'rgba(200,160,40,0.3)';
+    ctx.fillRect(x + span - 3, y, 3, h); ctx.fillRect(x + w - span, y, 3, h);
+  } else {
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, 'rgba(180,220,190,0.20)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  }
+  ctx.fillStyle = run.pct >= 100 ? (Math.sin(run.time * 8) > 0 ? 'rgba(120,240,160,0.95)' : 'rgba(40,90,60,0.8)') : 'rgba(240,90,60,0.75)';
+  ctx.beginPath(); ctx.arc(x + w + 8, y + h / 2, 3.4, 0, 6.283); ctx.fill();
+  ctx.font = '700 9px "Consolas",monospace'; ctx.fillStyle = 'rgba(190,200,215,0.5)';
+  ctx.textAlign = 'center';
+  ctx.fillText('ЛИФТ E-7', x + w / 2, y - 6);
+  ctx.restore();
+}
+
+function drawStatue() {
+  const sx = statue.x + (statue.jitter > 0.4 ? (Math.random() - 0.5) * statue.jitter * 1.6 : 0);
+  const sy = statue.y + (statue.jitter > 0.4 ? (Math.random() - 0.5) * statue.jitter * 1.6 : 0);
+  ctx.save();
+  ctx.translate(sx, sy);
+  const face = Math.atan2(player.y - sy, player.x - sx);
+  const lean = Math.cos(face) * 0.06;
+
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath(); ctx.ellipse(2, 18, 17, 7, 0, 0, 6.283); ctx.fill();
+
+  ctx.rotate(lean);
+
+  const g = ctx.createLinearGradient(-14, -26, 14, 20);
+  g.addColorStop(0, '#9b9284');
+  g.addColorStop(0.38, '#b3a897');
+  g.addColorStop(0.72, '#8a8073');
+  g.addColorStop(1, '#5f584f');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(-9, 19);
+  ctx.lineTo(-13, 2);
+  ctx.quadraticCurveTo(-16, -14, -8, -24);
+  ctx.quadraticCurveTo(0, -30, 8, -24);
+  ctx.quadraticCurveTo(16, -14, 13, 2);
+  ctx.lineTo(9, 19);
+  ctx.quadraticCurveTo(0, 22, -9, 19);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(38,33,28,0.75)'; ctx.lineWidth = 1.3; ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-9, 19); ctx.lineTo(-13, 2);
+  ctx.quadraticCurveTo(-16, -14, -8, -24);
+  ctx.quadraticCurveTo(0, -30, 8, -24);
+  ctx.quadraticCurveTo(16, -14, 13, 2);
+  ctx.lineTo(9, 19); ctx.quadraticCurveTo(0, 22, -9, 19);
+  ctx.closePath(); ctx.clip();
+  const paint = [['rgba(146,74,52,0.42)', -6, -14, 9, 13], ['rgba(120,88,40,0.34)', 5, -4, 7, 16], ['rgba(88,104,120,0.28)', -3, 6, 10, 9]];
+  for (const [col, x, y, w, h] of paint) {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.ellipse(x, y, w, h, 0.3, 0, 6.283); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(46,40,34,0.5)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    const x = -11 + i * 4.2;
+    ctx.beginPath(); ctx.moveTo(x, -26 + (i % 2) * 5);
+    ctx.bezierCurveTo(x + 2, -8, x - 2, 6, x + 1, 21); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,252,244,0.16)'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(-7, -22); ctx.quadraticCurveTo(-12, -6, -8, 16); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(24,20,17,0.9)';
+  ctx.beginPath(); ctx.ellipse(Math.cos(face) * 2.2 - 4.4, -18, 2.6, 3.4, 0.15, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(Math.cos(face) * 2.2 + 4.4, -18, 2.6, 3.4, -0.15, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(200,214,232,0.55)';
+  ctx.beginPath(); ctx.arc(Math.cos(face) * 2.2 - 4.4, -18.4, 0.9, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(Math.cos(face) * 2.2 + 4.4, -18.4, 0.9, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,17,14,0.85)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-3.4, -10.5 + Math.sin(face) * 0.8); ctx.lineTo(3.4, -10.5); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(28,24,20,0.6)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-13, -6); ctx.quadraticCurveTo(-17, 6, -14, 17); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(13, -6); ctx.quadraticCurveTo(17, 6, 14, 17); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(120,60,44,0.4)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-4, 19); ctx.lineTo(-4, 24); ctx.moveTo(4, 19); ctx.lineTo(5, 23); ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawShadowBody() {
+  const p = 0.7 + shadow.pulse * 0.5;
+  ctx.save();
+  ctx.translate(shadow.x, shadow.y);
+  ctx.globalCompositeOperation = 'multiply';
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, shadow.r * 3.2 * p);
+  g.addColorStop(0, 'rgba(2,2,4,1)');
+  g.addColorStop(0.45, 'rgba(6,6,12,0.92)');
+  g.addColorStop(1, 'rgba(10,10,18,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, shadow.r * 3.2 * p, 0, 6.283); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  const wob = Math.sin(run.time * 4) * 2;
+  ctx.fillStyle = 'rgba(4,4,8,0.95)';
+  ctx.beginPath();
+  ctx.ellipse(0, wob * 0.3, shadow.r * (0.95 + Math.sin(run.time * 6) * 0.06), shadow.r * 1.25, wob * 0.05, 0, 6.283);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = 'rgba(200,215,235,' + (0.28 + shadow.pulse * 0.5) + ')';
+  ctx.beginPath(); ctx.ellipse(-5, -4, 2.1, 1.3 + shadow.pulse, 0.2, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(5, -4, 2.1, 1.3 + shadow.pulse, -0.2, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath(); ctx.ellipse(1.5, 9, 12, 6, 0, 0, 6.283); ctx.fill();
+  ctx.rotate(player.ang);
+  const sw = Math.sin(player.stepPhase) * (player.moving > 0.2 ? 1 : 0);
+  ctx.fillStyle = '#1d2126';
+  ctx.beginPath(); ctx.ellipse(-2 + sw * 3, -7, 5.2, 3.6, 0.2, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-2 - sw * 3, 7, 5.2, 3.6, -0.2, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#2b3138';
+  ctx.beginPath(); ctx.ellipse(-6, 0, 7, 8, 0, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = 'rgba(230,180,60,0.5)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(-4, 6); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.stroke();
+  const bg = ctx.createLinearGradient(-10, 0, 0, 0);
+  bg.addColorStop(0, '#3a4249'); bg.addColorStop(1, '#576470');
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.ellipse(0, 0, 10, 8.4, 0, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = '#c9722a';
+  ctx.beginPath(); ctx.ellipse(1, 0, 8.2, 7, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#e08a34';
+  ctx.beginPath(); ctx.ellipse(2.5, 0, 5.6, 4.6, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#2f3a44';
+  ctx.beginPath(); ctx.arc(4, 0, 5.4, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(190,210,230,0.35)';
+  ctx.beginPath(); ctx.arc(4, 0, 5.4, -1.1, 1.1); ctx.fill();
+  ctx.fillStyle = '#1a1e23';
+  ctx.fillRect(6, -2.2, 6, 4.4);
+  ctx.fillStyle = player.lightOn && player.battery > 0 ? 'rgba(255,246,214,0.98)' : 'rgba(60,62,66,0.9)';
+  ctx.beginPath(); ctx.arc(12, 0, 2.2, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#4a5259';
+  ctx.fillRect(-11, -3.5, 6, 7);
+  ctx.fillStyle = 'rgba(150,230,255,0.35)';
+  ctx.fillRect(-10, -2.5, 4, 5 * UTIL.clamp(player.detergent / CFG.detergentMax, 0.05, 1));
+
+  const swing = player.cleaning ? Math.sin(player.mopSwing) * 0.5 : Math.sin(player.stepPhase) * 0.12;
+  const ma = swing;
+  ctx.save();
+  ctx.rotate(ma);
+  ctx.strokeStyle = '#6b5a3c'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(30, 8); ctx.stroke();
+  ctx.strokeStyle = '#2c3138'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(26, 12); ctx.lineTo(36, 6); ctx.stroke();
+  ctx.fillStyle = 'rgba(200,210,220,0.55)';
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(36 - i, 6 + (i - 2.5) * 1.6);
+    ctx.lineTo(42 - i, 8 + (i - 2.5) * 2.6);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(190,196,205,0.5)'; ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    const k = p.life / p.max;
+    ctx.globalAlpha = UTIL.clamp(k, 0, 1);
+    if (p.kind === 'spark') {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = p.col;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      ctx.globalCompositeOperation = 'source-over';
+    } else {
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.5 + k * 0.6), 0, 6.283); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+const run = { state: 'menu', time: 0, cleaned: 0, pct: 0, deathCause: '', statueMoves: 0, shadowHits: 0, shake: 0, flash: 0, glitch: 0, hint: '', hintT: 0 };
+const keys = Object.create(null);
+
+function rayClear(ax, ay, bx, by, step) {
+  const dx = bx - ax, dy = by - ay;
+  const len = Math.hypot(dx, dy);
+  if (len < 1) return true;
+  const s = step || 7;
+  const n = Math.ceil(len / s);
+  const ux = dx / n, uy = dy / n;
+  let x = ax, y = ay;
+  for (let i = 0; i < n; i++) {
+    x += ux; y += uy;
+    if (solidNear(x, y)) return false;
+  }
+  return true;
+}
+function beamOn(tx, ty, halfCone) {
+  if (!player.lightOn || player.battery <= 0 || player.blinking > 0) return false;
+  const a = Math.atan2(ty - player.y, tx - player.x);
+  if (Math.abs(UTIL.angDiff(player.ang, a)) > (halfCone || CFG.coneHalf)) return false;
+  return rayClear(player.x, player.y, tx, ty);
+}
+
+function updateCleaning(dt) {
+  player.cleaning = false;
+  if (run.state !== 'play') { AUDIO.setMop(0); AUDIO.setSpray(0); return; }
+  const wantClean = mouse.down;
+  if (!wantClean) { AUDIO.setMop(0); AUDIO.setSpray(0); player.sprayHeat = Math.max(0, player.sprayHeat - dt * 2); return; }
+  if (player.detergent <= 0.2) {
+    AUDIO.setMop(0); AUDIO.setSpray(0.06);
+    if (Math.random() < 0.08) AUDIO.squeak();
+    run.hint = 'ХИМИЯ ПУСТА · СТАНЦИЯ C-1'; run.hintT = 1.4;
+    return;
+  }
+  const tipX = player.x + Math.cos(player.ang) * 30, tipY = player.y + Math.sin(player.ang) * 30;
+  let hit = null, hd = 1e9;
+  for (const c of contaminants) {
+    if (c.cleaned || c.amt <= 0) continue;
+    const d = UTIL.dist(tipX, tipY, c.x, c.y);
+    if (d < c.r + 16 && d < hd) { hd = d; hit = c; }
+  }
+  if (!hit) { AUDIO.setMop(0.25); AUDIO.setSpray(0); player.mopSwing += dt * 6; return; }
+
+  const def = CONTAM[hit.type];
+  const rate = CFG.cleanRate * def.rate;
+  hit.amt = Math.max(0, hit.amt - rate * dt);
+  hit.scrub = Math.min(1, hit.scrub + dt * 2.2);
+  hit.wet = Math.min(1, hit.wet + dt * 0.8);
+  player.detergent = Math.max(0, player.detergent - CFG.detergentUse * def.use * dt);
+  player.cleaning = true;
+  player.mopSwing += dt * 13;
+  player.sprayHeat = Math.min(1, player.sprayHeat + dt * 3);
+  player.noise = Math.max(player.noise, 0.34);
+  AUDIO.setMop(0.7 + Math.sin(run.time * 22) * 0.2);
+  AUDIO.setSpray(0.5);
+  if (Math.random() < dt * 9) AUDIO.squeak();
+
+  const ang = Math.atan2(hit.y - player.y, hit.x - player.x);
+  for (let i = 0; i < 2; i++) {
+    const a = ang + (Math.random() - 0.5) * 0.9;
+    const sp = 40 + Math.random() * 90;
+    const col = hit.type === 'black' ? 'rgba(90,60,130,0.75)' : hit.type === 'bio' ? 'rgba(170,210,110,0.7)' : 'rgba(150,180,200,0.7)';
+    spawnParticle(tipX, tipY, Math.cos(a) * sp, Math.sin(a) * sp, 0.35 + Math.random() * 0.3, 1.4 + Math.random() * 2.2, col, 'spray');
+  }
+  if (Math.random() < dt * 6) {
+    spawnParticle(hit.x + (Math.random() - 0.5) * hit.r, hit.y + (Math.random() - 0.5) * hit.r, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30, 0.5, 2 + Math.random() * 3, 'rgba(200,220,240,0.5)', 'foam');
+  }
+
+  if (hit.amt <= 0 && !hit.cleaned) {
+    hit.cleaned = true;
+    run.cleaned++;
+    AUDIO.setMop(0); AUDIO.setSpray(0);
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * 6.283;
+      spawnParticle(hit.x, hit.y, Math.cos(a) * 60 * Math.random(), Math.sin(a) * 60 * Math.random(), 0.6, 2, 'rgba(200,230,255,0.6)', 'foam');
+    }
+    const dc = decalCv.getContext('2d');
+    dc.save();
+    dc.globalCompositeOperation = 'destination-out';
+    dc.fillStyle = 'rgba(0,0,0,0.9)';
+    dc.beginPath(); dc.arc(hit.x, hit.y, hit.r * 1.15, 0, 6.283); dc.fill();
+    dc.restore();
+    dc.save();
+    dc.globalAlpha = 0.5;
+    dc.strokeStyle = 'rgba(150,200,220,0.25)'; dc.lineWidth = 1;
+    dc.beginPath(); dc.arc(hit.x, hit.y, hit.r * 0.7, 0, 6.283); dc.stroke();
+    dc.restore();
+    run.pct = contaminants.length ? (run.cleaned / contaminants.length) * 100 : 100;
+    run.flash = Math.max(run.flash, 0.16);
+    if (run.pct >= 100) { AUDIO.ui(); run.hint = 'СЕКТОР ЧИСТ · К ЛИФТУ E-7'; run.hintT = 3.2; }
+  }
+  run.pct = contaminants.length ? (run.cleaned / contaminants.length) * 100 : 100;
+}
+
+function updateStatue(dt) {
+  if (!statue.alive) return;
+  const d = UTIL.dist(player.x, player.y, statue.x, statue.y);
+  const ang = Math.atan2(statue.y - player.y, statue.x - player.x);
+  const inCone = Math.abs(UTIL.angDiff(player.ang, ang)) < CFG.s173Cone;
+  statue.seen = player.blinking <= 0 && player.lightOn && player.battery > 0 && inCone && rayClear(player.x, player.y, statue.x, statue.y);
+  player.seenStatue = statue.seen && d < 900;
+  statue.lastSeenDist = d;
+  statue.jitter = statue.seen ? Math.max(0, statue.jitter - dt * 4) : Math.min(1, statue.jitter + dt * 2);
+
+  const darkness = (player.lightOn && player.battery > 0) ? 0.55 : 1;
+  const nearLamp = LAMPS.some((l) => !l.dead && UTIL.dist(l.x, l.y, statue.x, statue.y) < l.r * 0.8);
+  const watched = statue.seen || (nearLamp && player.blinking <= 0 && inCone);
+
+  statue.cool -= dt;
+  if (!watched && statue.cool <= 0) {
+    statue.cool = CFG.s173Cooldown;
+    if (d <= CFG.s173Kill) {
+      statue.snaps++;
+      AUDIO.scrape(1);
+      run.shake = 22; run.glitch = 1;
+      killPlayer('SCP-173: перелом шеи. Контакт установлен в темноте, наблюдение отсутствовало.');
+      return;
+    }
+    const step = UTIL.clamp(d * CFG.s173LungeScale * darkness, CFG.s173LungeMin, CFG.s173LungeMax);
+    if (flowToward(statue.x, statue.y, player.x, player.y, statue.dir)) {
+      let travel = step;
+      while (travel > 0) {
+        const mv = Math.min(travel, 26);
+        statue.x += statue.dir.x * mv; statue.y += statue.dir.y * mv;
+        resolveTiles(statue, true); resolveDoors(statue);
+        travel -= mv;
+      }
+    }
+    run.statueMoves++;
+    const vol = UTIL.clamp(1 - d / 900, 0.12, 1);
+    AUDIO.scrape(vol);
+    run.shake = Math.max(run.shake, vol * 7);
+    statue.lunge = 0.28;
+    for (let i = 0; i < 10; i++) {
+      const a = Math.random() * 6.283;
+      spawnParticle(statue.x, statue.y + 10, Math.cos(a) * 50 * Math.random(), Math.sin(a) * 50 * Math.random(), 0.5, 1.5 + Math.random() * 2, 'rgba(160,150,135,0.5)', 'dust');
+    }
+    const dc = decalCv.getContext('2d');
+    dc.save(); dc.globalAlpha = 0.16; dc.fillStyle = '#0a0a0c';
+    dc.beginPath(); dc.ellipse(statue.x, statue.y + 14, 20, 12, 0, 0, 6.283); dc.fill(); dc.restore();
+  }
+  statue.lunge = Math.max(0, statue.lunge - dt);
+
+  const bd = UTIL.dist(player.x, player.y, statue.x, statue.y);
+  if (bd < 260 && !statue.seen) {
+    statue.growl = UTIL.lerp(statue.growl, 1 - bd / 260, dt * 3);
+    AUDIO.droneTo(0.6 + statue.growl * 0.4);
+  } else statue.growl = UTIL.lerp(statue.growl, 0, dt * 2);
+
+  if (bd < CFG.s173Kill + 6 && !statue.seen && run.state === 'play') {
+    AUDIO.scrape(1); run.shake = 22; run.glitch = 1;
+    killPlayer('SCP-173: контакт вплотную без наблюдения. Сектор D-4 потерян.');
+  }
+}
+
+const WANDER_POINTS = ALL.filter((r) => !r.corr).map((r) => ({ x: (r.x + r.w / 2) * T, y: (r.y + r.h / 2) * T }));
+function updateShadow(dt) {
+  if (!shadow.alive) return;
+  shadow.flowT -= dt;
+  const dp = UTIL.dist(player.x, player.y, shadow.x, shadow.y);
+  const lit = beamOn(shadow.x, shadow.y, CFG.coneHalf * 0.8);
+
+  if (lit && dp < CFG.shadowFleeRange) {
+    shadow.mode = 'flee'; shadow.flee = 1.1;
+  } else if (shadow.flee > 0) shadow.flee -= dt;
+  else shadow.mode = (player.noise > CFG.shadowAggroNoise || dp < CFG.shadowAggroRange) ? 'hunt' : 'wander';
+
+  if (shadow.flowT <= 0) {
+    shadow.flowT = shadow.mode === 'hunt' ? 0.28 : 1.1;
+    shadow.replan = true;
+    if (shadow.mode === 'hunt') { shadow.target.x = player.x; shadow.target.y = player.y; }
+    else if (shadow.mode === 'flee') {
+      const away = Math.atan2(shadow.y - player.y, shadow.x - player.x);
+      shadow.target.x = UTIL.clamp(shadow.x + Math.cos(away) * 420, T, (MW - 1) * T);
+      shadow.target.y = UTIL.clamp(shadow.y + Math.sin(away) * 420, T, (MH - 1) * T);
+    } else {
+      const w = WANDER_POINTS[Math.floor(Math.random() * WANDER_POINTS.length)];
+      shadow.target.x = w.x; shadow.target.y = w.y;
+    }
+  }
+
+  const noiseBoost = 1 + player.noise * CFG.shadowNoiseBoost;
+  let speed = shadow.mode === 'hunt' ? CFG.shadowSpeed * noiseBoost : shadow.mode === 'flee' ? CFG.shadowFleeSpeed : CFG.shadowSpeed * 0.72;
+  speed *= UTIL.lerp(1, 0.55, UTIL.clamp(dp / 200, 0, 1) * (lit ? 1 : 0));
+
+  if (shadow.replan || !shadow.hasDir) {
+    shadow.replan = false;
+    shadow.hasDir = flowToward(shadow.x, shadow.y, shadow.target.x, shadow.target.y, shadow.dir);
+  }
+  if (shadow.hasDir) {
+    const wob = Math.sin(run.time * 3.4 + shadow.x * 0.01) * 0.35;
+    const ca = Math.cos(wob), sa = Math.sin(wob);
+    const vx = shadow.dir.x * ca - shadow.dir.y * sa;
+    const vy = shadow.dir.x * sa + shadow.dir.y * ca;
+    const before = { x: shadow.x, y: shadow.y };
+    moveCircle(shadow, vx * speed * dt, vy * speed * dt);
+    if (UTIL.dist(before.x, before.y, shadow.x, shadow.y) < speed * dt * 0.25) shadow.replan = true;
+  } else {
+    const before = { x: shadow.x, y: shadow.y };
+    moveCircle(shadow, (Math.random() - 0.5) * speed * dt, (Math.random() - 0.5) * speed * dt);
+    if (UTIL.dist(before.x, before.y, shadow.x, shadow.y) < speed * dt * 0.25) shadow.replan = true;
+  }
+
+  shadow.trail -= dt;
+  if (shadow.trail <= 0) {
+    shadow.trail = 0.09;
+    const dc = decalCv.getContext('2d');
+    dc.save(); dc.globalAlpha = 0.10; dc.fillStyle = '#05060a';
+    dc.beginPath(); dc.ellipse(shadow.x, shadow.y, 15, 11, Math.random() * 3, 0, 6.283); dc.fill(); dc.restore();
+  }
+
+  shadow.pulse = UTIL.lerp(shadow.pulse, shadow.mode === 'hunt' ? 1 : 0.35, dt * 3);
+  const near = UTIL.clamp(1 - dp / 460, 0, 1);
+  AUDIO.setShadow(near * (shadow.mode === 'hunt' ? 1 : 0.45));
+
+  if (dp < shadow.r + player.r + 2) {
+    shadow.touch -= dt;
+    if (shadow.touch <= 0) {
+      shadow.touch = 0.55;
+      player.hp -= CFG.shadowDamage;
+      player.battery = Math.max(0, player.battery - 9);
+      hurtFx(0.85); run.glitch = 1; run.shadowHits++;
+      AUDIO.hurt();
+      const a = Math.atan2(player.y - shadow.y, player.x - shadow.x);
+      moveCircle(player, Math.cos(a) * 34, Math.sin(a) * 34);
+      for (let i = 0; i < 16; i++) {
+        const aa = Math.random() * 6.283;
+        spawnParticle(player.x, player.y, Math.cos(aa) * 120 * Math.random(), Math.sin(aa) * 120 * Math.random(), 0.5, 2 + Math.random() * 2, 'rgba(120,20,30,0.8)', 'dot');
+      }
+      shadow.mode = 'flee'; shadow.flee = 0.9;
+      if (player.hp <= 0) killPlayer('Обнаружен персоналом: криогенные повреждения. Неидентифицированная сущность, сектор D-4.');
+    }
+  }
+}
+
+function updateLamps(dt) {
+  let humLevel = 0;
+  for (const l of LAMPS) {
+    if (l.dead) { l.level = 0; continue; }
+    const dp = UTIL.dist(player.x, player.y, l.x, l.y);
+    if (dp > 1400) { l.level = l.base; continue; }
+    l.phase += dt * (2.2 + l.base * 3);
+    const sd = UTIL.dist(shadow.x, shadow.y, l.x, l.y);
+    const disturb = sd < 220 ? (1 - sd / 220) * 0.9 : 0;
+    const noise = Math.sin(l.phase * 3.1) * 0.06 + Math.sin(l.phase * 7.7 + 1.3) * 0.04;
+    if (Math.random() < dt * (0.02 + disturb * 1.6)) l.flick = 0.06 + Math.random() * 0.16;
+    if (l.flick > 0) { l.flick -= dt; l.level = l.base * (0.1 + Math.random() * 0.5); }
+    else l.level = Math.max(0.05, l.base * (1 + noise) * (1 - disturb * 0.75));
+    if (Math.random() < dt * 0.0009 && !l.red) { l.dead = true; l.level = 0; AUDIO.click(0); continue; }
+    humLevel = Math.max(humLevel, l.level * UTIL.clamp(1 - dp / 900, 0, 1));
+  }
+  AUDIO.ambLevel(humLevel);
+}
+
+function updateElevator(dt) {
+  if (elevator.calling && !elevator.arrived) {
+    elevator.callT += dt;
+    if (elevator.callT > 1.4) elevator.open = Math.min(1, (elevator.callT - 1.4) / 1.6);
+    if (elevator.callT > 3.0) { elevator.arrived = true; AUDIO.door(1); }
+  }
+}
+
+function circleRect(ent, rx, ry, rw, rh) {
+  if (!Number.isFinite(rx) || !Number.isFinite(ry) || !Number.isFinite(rw) || !Number.isFinite(rh)) return false;
+  if (!Number.isFinite(ent.x) || !Number.isFinite(ent.y)) return false;
+  const cx = UTIL.clamp(ent.x, rx, rx + rw), cy = UTIL.clamp(ent.y, ry, ry + rh);
+  const dx = ent.x - cx, dy = ent.y - cy;
+  const d2 = dx * dx + dy * dy;
+  if (d2 > ent.r * ent.r) return false;
+  if (d2 > 0.0001) {
+    const d = Math.sqrt(d2), push = ent.r - d;
+    ent.x += (dx / d) * push; ent.y += (dy / d) * push;
+  } else {
+    const left = ent.x - rx, right = rx + rw - ent.x, up = ent.y - ry, down = ry + rh - ent.y;
+    const m = Math.min(left, right, up, down);
+    if (m === left) ent.x = rx - ent.r; else if (m === right) ent.x = rx + rw + ent.r;
+    else if (m === up) ent.y = ry - ent.r; else ent.y = ry + rh + ent.r;
+  }
+  return true;
+}
+
+function moveCircle(ent, dx, dy, ignoreDoors) {
+  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 6));
+  const sx = dx / steps, sy = dy / steps;
+  for (let s = 0; s < steps; s++) {
+    ent.x += sx;
+    resolveTiles(ent, true);
+    if (!ignoreDoors) resolveDoors(ent);
+    resolveBody(ent);
+    ent.y += sy;
+    resolveTiles(ent, false);
+    if (!ignoreDoors) resolveDoors(ent);
+    resolveBody(ent);
+  }
+}
+function resolveTiles(ent, horiz) {
+  const tx0 = Math.floor((ent.x - ent.r) / T), tx1 = Math.floor((ent.x + ent.r) / T);
+  const ty0 = Math.floor((ent.y - ent.r) / T), ty1 = Math.floor((ent.y + ent.r) / T);
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    if (!isSolidTile(tx, ty)) continue;
+    circleRect(ent, tx * T, ty * T, T, T);
+  }
+}
+function resolveDoors(ent) {
+  for (const d of doors) {
+    if (d.open > 0.94) continue;
+    if (Math.abs(ent.x - (d.x + d.w / 2)) > d.w / 2 + ent.r + 4) continue;
+    if (Math.abs(ent.y - (d.y + d.h / 2)) > d.h / 2 + ent.r + 4) continue;
+    for (const p of doorPanels(d)) circleRect(ent, p.x, p.y, p.w, p.h);
+  }
+}
+function resolveBody(ent) {
+  if (!statue.alive) return;
+  circleRect(ent, statue.x - statue.w / 2, statue.y - statue.h / 2, statue.w, statue.h);
+}
+
+function requestBlink(manual) {
+  if (player.blinking > 0) return;
+  player.blinking = CFG.blinkLockMs / 1000;
+  player.blinks++;
+  if (manual) player.blink = CFG.blinkMax * 0.98;
+  AUDIO.blink();
+  run.glitch = Math.max(run.glitch, 0.5);
+}
+
+function nearestInteractable() {
+  let best = null, bd = 1e9;
+  for (const d of doors) {
+    const dist = UTIL.dist(player.x, player.y, d.px, d.py);
+    if (dist < 52 && dist < bd) { bd = dist; best = { kind: 'door', obj: d, label: d.blast ? 'ГЕРМЕТЧИК · ' : 'ДВЕРЬ · ', state: d.want ? 'закрыть' : 'открыть' }; }
+  }
+  for (const s of stations) {
+    const dist = UTIL.dist(player.x, player.y, s.x, s.y);
+    if (dist < 52 && dist < bd) {
+      const full = s.kind === 'battery' ? player.battery >= CFG.batteryMax - 0.5 : player.detergent >= CFG.detergentMax - 0.5;
+      bd = dist; best = { kind: 'station', obj: s, label: s.label, state: full ? 'заполнено' : 'наполнить' };
+    }
+  }
+  const ex = (elevator.tx + elevator.w / 2) * T, ey = (elevator.ty + elevator.h / 2) * T;
+  const ed = UTIL.dist(player.x, player.y, ex, ey);
+  if (ed < 74 && ed < bd) {
+    bd = ed;
+    best = { kind: 'lift', obj: elevator, label: 'ГРУЗОВОЙ ЛИФТ E-7', state: run.pct >= 100 ? (elevator.arrived ? 'войти' : 'вызвать') : 'сектор не очищен' };
+  }
+  return best;
+}
+
+function doInteract(dt, edge) {
+  const it = nearestInteractable();
+  if (!it) return null;
+  if (it.kind === 'door') {
+    if (!edge) return it;
+    if (!it.obj.want) { it.obj.want = 1; AUDIO.door(1); it.obj.timer = CFG.doorAutoClose; player.noise = Math.max(player.noise, CFG.doorNoise); run.flash = Math.max(run.flash, 0.1); }
+    else if (it.obj.open > 0.9) { it.obj.want = 0; AUDIO.door(0); it.obj.timer = 0; player.noise = Math.max(player.noise, CFG.doorNoise * 0.7); }
+    return it;
+  }
+  if (it.kind === 'station') {
+    const s = it.obj;
+    if (s.kind === 'battery') {
+      if (player.battery >= CFG.batteryMax - 0.2) return it;
+      player.battery = Math.min(CFG.batteryMax, player.battery + 34 * dt);
+      s.t = 0.2; player.noise = Math.max(player.noise, 0.22); AUDIO.click(1);
+      if (Math.random() < 0.3) spawnParticle(s.x + (Math.random() - 0.5) * 16, s.y + (Math.random() - 0.5) * 16, 0, -20, 0.5, 2, 'rgba(255,220,120,0.9)', 'spark');
+    } else {
+      if (player.detergent >= CFG.detergentMax - 0.2) return it;
+      player.detergent = Math.min(CFG.detergentMax, player.detergent + 30 * dt);
+      s.t = 0.2; player.noise = Math.max(player.noise, 0.3); AUDIO.refill(true);
+      for (let i = 0; i < 2; i++) spawnParticle(s.x + (Math.random() - 0.5) * 18, s.y + (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 30, -30 - Math.random() * 30, 0.6, 2 + Math.random() * 2, 'rgba(150,230,255,0.7)', 'spray');
+    }
+    return it;
+  }
+  if (it.kind === 'lift') {
+    if (!edge) return it;
+    if (run.pct < 100) { run.flash = Math.max(run.flash, 0.12); run.hint = 'СЕКТОР НЕ ОЧИЩЕН · ' + run.pct.toFixed(0) + '%'; run.hintT = 1.6; return it; }
+    if (!elevator.arrived && !elevator.calling) {
+      elevator.calling = true; elevator.callT = 0; AUDIO.door(1); player.noise = Math.max(player.noise, 0.7);
+    } else if (elevator.arrived) {
+      const inside = player.x > elevator.tx * T && player.x < (elevator.tx + elevator.w) * T
+        && player.y > elevator.ty * T && player.y < (elevator.ty + elevator.h) * T;
+      if (inside) finishRun('win');
+    }
+    return it;
+  }
+  return it;
+}
+
+function updateDoors(dt) {
+  let blockedChanged = false;
+  for (const d of doors) {
+    const was = d.open;
+    const spd = CFG.doorSpeed * (d.blast ? 0.62 : 1);
+    if (d.want > d.open) d.open = Math.min(d.want, d.open + spd * dt);
+    else if (d.want < d.open) d.open = Math.max(d.want, d.open - spd * dt);
+    if (d.want === 1 && d.open >= 1) { d.timer -= dt; if (d.timer <= 0) { d.want = 0; AUDIO.door(0); player.noise = Math.max(player.noise, 0.45); } }
+    if (Math.floor(was * 10) !== Math.floor(d.open * 10)) blockedChanged = true;
+    if (d.open > 0.02 && d.open < 0.98) {
+      const cx = d.x + d.w / 2, cy = d.y + d.h / 2;
+      if (UTIL.dist(player.x, player.y, cx, cy) < 300) player.noise = Math.max(player.noise, 0.18 + 0.2 * (1 - d.open));
+    }
+  }
+  if (blockedChanged) rebuildBlocked();
+}
+
+function updatePlayer(dt) {
+  const axIn = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
+  const ayIn = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
+  const mag = Math.hypot(axIn, ayIn);
+  const wantRun = (keys['shift'] || keys['shiftleft'] || keys['shiftright']) && mag > 0 && player.stamina > CFG.staminaMinRun;
+  player.running = wantRun && mag > 0;
+
+  let slow = 1;
+  for (const c of contaminants) {
+    if (c.cleaned || c.amt <= 0) continue;
+    if (c.type === 'black' && UTIL.dist(player.x, player.y, c.x, c.y) < c.r * 0.9) { slow = Math.min(slow, CFG.slimeSlow); player.hp -= CFG.blackDps * dt; hurtFx(0.2); }
+    else if (c.type === 'bio' && UTIL.dist(player.x, player.y, c.x, c.y) < c.r * 0.8) slow = Math.min(slow, 0.78);
+  }
+  player.slow = UTIL.lerp(player.slow, slow, 1 - Math.pow(0.001, dt));
+
+  const base = player.running ? CFG.runSpeed : CFG.walkSpeed;
+  const speed = base * player.slow * (player.blinking > 0 ? 0.62 : 1);
+  const tvx = mag > 0 ? (axIn / mag) * speed : 0;
+  const tvy = mag > 0 ? (ayIn / mag) * speed : 0;
+  const acc = CFG.accel * dt;
+  player.vx = Math.abs(tvx - player.vx) <= acc ? tvx : player.vx + Math.sign(tvx - player.vx) * acc;
+  player.vy = Math.abs(tvy - player.vy) <= acc ? tvy : player.vy + Math.sign(tvy - player.vy) * acc;
+  if (mag === 0) {
+    const f = CFG.friction * dt;
+    const sp = Math.hypot(player.vx, player.vy);
+    if (sp <= f) { player.vx = 0; player.vy = 0; } else { player.vx -= (player.vx / sp) * f; player.vy -= (player.vy / sp) * f; }
+  }
+
+  const px0 = player.x, py0 = player.y;
+  moveCircle(player, player.vx * dt, player.vy * dt);
+  const moved = UTIL.dist(px0, py0, player.x, player.y);
+  player.dist += moved;
+  player.moving = UTIL.lerp(player.moving, moved > 0.4 ? 1 : 0, 1 - Math.pow(0.0005, dt));
+
+  if (moved > 0.4) {
+    player.stepPhase += moved * (player.running ? 0.055 : 0.042);
+    const beat = Math.floor(player.stepPhase / Math.PI);
+    if (beat !== player.lastStep) {
+      player.lastStep = beat;
+      AUDIO.step(player.running);
+      player.noise = Math.max(player.noise, player.running ? 0.62 : 0.24);
+      for (let i = 0; i < 2; i++) spawnParticle(player.x + (Math.random() - 0.5) * 10, player.y + (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, 0.35, 1.5, 'rgba(180,180,175,0.28)', 'dust');
+    }
+  }
+
+  if (player.running) player.stamina = Math.max(0, player.stamina - CFG.staminaDrain * dt);
+  else player.stamina = Math.min(CFG.staminaMax, player.stamina + CFG.staminaRegen * dt * (mag > 0 ? 0.55 : 1));
+
+  player.ang = Math.atan2(mouse.y + cam.y - player.y, mouse.x + cam.x - player.x);
+
+  if (player.lightOn) {
+    player.battery = Math.max(0, player.battery - CFG.batteryUse * dt);
+    if (player.battery <= 0) { player.lightOn = false; run.flash = 0.25; AUDIO.click(0); }
+  }
+
+  if (player.blinking > 0) {
+    player.blinking -= dt;
+    if (player.blinking <= 0) { player.blinking = 0; player.blink = CFG.blinkMax; }
+  } else {
+    const drain = player.seenStatue ? CFG.blinkDrainWatch : CFG.blinkDrain;
+    player.blink -= drain * dt;
+    if (player.blink <= 0) { player.blink = 0; requestBlink(false); }
+  }
+
+  player.noise = Math.max(0, player.noise - dt * (player.running ? 0.55 : 0.85));
+  player.hurt = Math.max(0, player.hurt - dt * 1.6);
+  if (player.hp <= 0) killPlayer('Обнаружен персоналом: множественные повреждения. Тень в секторе D-4 действует безнаказанно.');
+}
+
+function hurtFx(v) {
+  player.hurt = Math.min(1, player.hurt + v);
+  run.shake = Math.max(run.shake, v * 9);
+}
+
+function killPlayer(cause) {
+  if (run.state !== 'play') return;
+  player.hp = 0; player.dead = true;
+  run.deathCause = cause;
+  AUDIO.lose(); AUDIO.setAlarm(0); AUDIO.setMop(0); AUDIO.setSpray(0); AUDIO.setShadow(0);
+  run.state = 'dead';
+  showScreen('dead');
+}
+const mouse = { x: 0, y: 0, down: false, wx: 0, wy: 0 };
+const cam = { x: 0, y: 0 };
+
+// ====== РАСКЛАДКА КЛАВИШ: правь здесь ====
+// WASD / стрелки — движение (читается в updatePlayer), Shift — бег,
+// ЛКМ — швабра, E — тап: двери и лифт / удержание: станции,
+// F — фонарик, Space / Q / B — моргнуть, Esc / P — пауза, M — звук, R — рестарт.
+addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+  if (k === 'e' && !e.repeat) player.ePress = true;
+  if (keys[k]) return;
+  keys[k] = true;
+  if (k === 'escape') togglePause();
+  if (k === 'p') togglePause();
+  if (k === 'r' && (run.state === 'dead' || run.state === 'win')) restart();
+  if (k === 'm') AUDIO.toggleMute();
+  if (k === 'f' && run.state === 'play') { player.lightOn = !player.lightOn; AUDIO.click(player.lightOn ? 1 : 0); }
+  if ((k === ' ' || k === 'q' || k === 'b') && run.state === 'play') requestBlink(true);
+});
+addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = false; });
+cv.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+cv.addEventListener('mousedown', (e) => { if (e.button === 0) mouse.down = true; });
+addEventListener('mouseup', (e) => { if (e.button === 0) mouse.down = false; });
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+
+const AUDIO = (() => {
+  let ac = null, master = null, comp = null, muted = false, ready = false;
+  let noiseBuf = null;
+  let drone = null, hum = null, mopGain = null, sprayGain = null, shadowGain = null, alarmGain = null, alarmOsc = null;
+  let ambNodes = [];
+
+  function makeNoise() {
+    const len = ac.sampleRate * 2;
+    const b = ac.createBuffer(1, len, ac.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+
+  function start() {
+    if (ready) { if (ac.state === 'suspended') ac.resume(); return; }
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    noiseBuf = makeNoise();
+    master = ac.createGain(); master.gain.value = 0.9;
+    comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 22; comp.ratio.value = 6; comp.attack.value = 0.004; comp.release.value = 0.22;
+    master.connect(comp); comp.connect(ac.destination);
+
+    drone = ac.createGain(); drone.gain.value = 0.0;
+    const dl = ac.createLowpass ? ac.createLowpass() : ac.createBiquadFilter();
+    dl.type = 'lowpass'; dl.frequency.value = 190; dl.Q.value = 3;
+    for (const [f, t, g] of [[41, 'sawtooth', 0.5], [63.5, 'sine', 0.7], [82, 'triangle', 0.28]]) {
+      const o = ac.createOscillator(); o.type = t; o.frequency.value = f;
+      const og = ac.createGain(); og.gain.value = g;
+      o.connect(og); og.connect(dl); o.start();
+      ambNodes.push(o);
+    }
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.07;
+    const lfoG = ac.createGain(); lfoG.gain.value = 60;
+    lfo.connect(lfoG); lfoG.connect(dl.frequency); lfo.start(); ambNodes.push(lfo);
+    dl.connect(drone); drone.connect(master);
+
+    hum = ac.createGain(); hum.gain.value = 0.0;
+    const hb = ac.createBiquadFilter(); hb.type = 'bandpass'; hb.frequency.value = 118; hb.Q.value = 7;
+    const hs = ac.createBufferSource(); hs.buffer = noiseBuf; hs.loop = true;
+    const h1 = ac.createOscillator(); h1.type = 'square'; h1.frequency.value = 100;
+    const h1g = ac.createGain(); h1g.gain.value = 0.05;
+    hs.connect(hb); h1.connect(h1g); h1g.connect(hb);
+    hb.connect(hum); hum.connect(master); hs.start(); h1.start(); ambNodes.push(hs, h1);
+
+    const mkChain = (freq, q, type) => {
+      const g = ac.createGain(); g.gain.value = 0;
+      const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+      src.connect(f); f.connect(g); g.connect(master); src.start();
+      return g;
+    };
+    mopGain = mkChain(2400, 1.1, 'bandpass');
+    sprayGain = mkChain(5200, 0.8, 'highpass');
+    shadowGain = mkChain(240, 2.2, 'lowpass');
+    alarmGain = ac.createGain(); alarmGain.gain.value = 0;
+    alarmOsc = ac.createOscillator(); alarmOsc.type = 'square'; alarmOsc.frequency.value = 660;
+    const al1 = ac.createGain(); al1.gain.value = 0.06;
+    const alm = ac.createOscillator(); alm.type = 'sine'; alm.frequency.value = 1.6;
+    const almg = ac.createGain(); almg.gain.value = 0.5;
+    alm.connect(almg); almg.connect(al1.gain);
+    alarmOsc.connect(al1); al1.connect(alarmGain); alarmGain.connect(master);
+    alarmOsc.start(); alm.start(); ambNodes.push(alarmOsc, alm);
+
+    ready = true;
+    ramp(drone.gain, 0.55, 2.5);
+  }
+
+  function ramp(param, v, t) {
+    if (!ac || !Number.isFinite(v)) return;
+    param.cancelScheduledValues(ac.currentTime);
+    param.setValueAtTime(Number.isFinite(param.value) ? param.value : 0, ac.currentTime);
+    param.linearRampToValueAtTime(v, ac.currentTime + (t || 0.08));
+  }
+  function env(node, a, d, peak) {
+    const t = ac.currentTime;
+    node.gain.cancelScheduledValues(t);
+    node.gain.setValueAtTime(0.0001, t);
+    node.gain.exponentialRampToValueAtTime(peak, t + a);
+    node.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  function burst(freq, type, a, d, peak, detune) {
+    if (!ready || muted) return;
+    const o = ac.createOscillator(); o.type = type; o.frequency.value = freq;
+    if (detune) o.detune.value = detune;
+    const g = ac.createGain();
+    o.connect(g); g.connect(master);
+    env(g, a, d, peak);
+    o.start(); o.stop(ac.currentTime + a + d + 0.05);
+    return o;
+  }
+  function noiseHit(filterType, freq, q, a, d, peak, rate) {
+    if (!ready || muted) return;
+    const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    if (rate) s.playbackRate.value = rate;
+    const f = ac.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain();
+    s.connect(f); f.connect(g); g.connect(master);
+    env(g, a, d, peak);
+    s.start(); s.stop(ac.currentTime + a + d + 0.05);
+    return { src: s, filt: f };
+  }
+
+  return {
+    start,
+    get ctx() { return ac; },
+    toggleMute() { muted = !muted; if (master) ramp(master.gain, muted ? 0 : 0.9, 0.15); return muted; },
+    isMuted() { return muted; },
+    ambLevel(v) { if (ready && !muted) ramp(hum.gain, UTIL.clamp(v, 0, 1) * 0.35, 0.25); },
+    setMop(v) { if (ready && !muted) ramp(mopGain.gain, UTIL.clamp(v, 0, 1) * 0.16, 0.05); },
+    setSpray(v) { if (ready && !muted) ramp(sprayGain.gain, UTIL.clamp(v, 0, 1) * 0.09, 0.05); },
+    setShadow(v) { if (ready && !muted) ramp(shadowGain.gain, UTIL.clamp(v, 0, 1) * 0.3, 0.12); },
+    setAlarm(v) { if (ready && !muted) ramp(alarmGain.gain, UTIL.clamp(v, 0, 1) * 0.5, 0.2); },
+    step(run) {
+      noiseHit('lowpass', run ? 420 : 300, 1.2, 0.004, run ? 0.1 : 0.15, run ? 0.16 : 0.1, run ? 1.3 : 1);
+      burst(run ? 88 : 64, 'sine', 0.005, 0.08, run ? 0.09 : 0.055);
+    },
+    squeak() { noiseHit('bandpass', 3100, 6, 0.01, 0.11, 0.05, 1.6); },
+    drip() { burst(760 + Math.random() * 300, 'sine', 0.003, 0.09, 0.03); },
+    door(open) {
+      burst(open ? 220 : 160, 'square', 0.004, 0.05, 0.07);
+      const o = burst(open ? 300 : 240, 'sawtooth', 0.02, 0.5, 0.05);
+      if (o) { o.frequency.exponentialRampToValueAtTime(open ? 620 : 120, ac.currentTime + 0.5); }
+      noiseHit('lowpass', 180, 1, 0.05, 0.35, 0.09);
+      burst(58, 'sine', 0.01, 0.3, 0.11);
+    },
+    scrape(vol) {
+      const v = UTIL.clamp(vol, 0.05, 1);
+      noiseHit('highpass', 1400, 1.4, 0.006, 0.16, 0.16 * v, 0.6);
+      noiseHit('bandpass', 520, 8, 0.004, 0.2, 0.12 * v, 0.8);
+      burst(46, 'sine', 0.002, 0.18, 0.16 * v);
+    },
+    blink() { noiseHit('lowpass', 700, 0.7, 0.01, 0.14, 0.05); burst(140, 'sine', 0.004, 0.1, 0.03); },
+    hurt() {
+      noiseHit('bandpass', 900, 3, 0.004, 0.24, 0.2, 0.7);
+      burst(120, 'sawtooth', 0.004, 0.3, 0.14);
+      burst(72, 'sine', 0.01, 0.4, 0.18);
+    },
+    refill(on) {
+      if (!ready || muted) return;
+      ramp(sprayGain.gain, on ? 0.07 : 0, 0.1);
+      if (on && Math.random() < 0.25) burst(300 + Math.random() * 500, 'sine', 0.004, 0.07, 0.03);
+    },
+    click(on) { burst(on ? 1200 : 800, 'square', 0.002, 0.04, 0.05); },
+    ui() { burst(520, 'triangle', 0.003, 0.07, 0.05); burst(780, 'sine', 0.004, 0.09, 0.03); },
+    win() {
+      [261, 329, 392, 523].forEach((f, i) => setTimeout(() => burst(f, 'triangle', 0.01, 0.6, 0.09), i * 130));
+      ramp(alarmGain.gain, 0, 0.3);
+    },
+    lose() {
+      burst(70, 'sawtooth', 0.01, 1.4, 0.2);
+      noiseHit('lowpass', 220, 1, 0.02, 1.2, 0.14, 0.5);
+      ramp(alarmGain.gain, 0, 0.2);
+    },
+    droneTo(v) { if (ready && !muted) ramp(drone.gain, UTIL.clamp(v, 0, 1) * 0.6, 0.6); },
+  };
+})();
+function renderWorld() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#05060a';
+  ctx.fillRect(0, 0, VW, VH);
+  const shX = (Math.random() - 0.5) * run.shake, shY = (Math.random() - 0.5) * run.shake;
+  ctx.save();
+  ctx.translate(-cam.x + shX, -cam.y + shY);
+
+  const sx = Math.max(0, Math.floor(cam.x - shX)), sy = Math.max(0, Math.floor(cam.y - shY));
+  const ex = Math.min(mapCv.width, Math.ceil(cam.x - shX + VW)), ey = Math.min(mapCv.height, Math.ceil(cam.y - shY + VH));
+  const sw = ex - sx, sh = ey - sy;
+  if (sw > 0 && sh > 0) {
+    ctx.drawImage(mapCv, sx, sy, sw, sh, sx, sy, sw, sh);
+    ctx.drawImage(decalCv, sx, sy, sw, sh, sx, sy, sw, sh);
+  }
+
+  drawElevator();
+  for (const s of stations) drawStation(s);
+  for (const c of contaminants) if (!c.cleaned) drawContaminant(c);
+  drawParticles();
+  for (const d of doors) drawDoor(d);
+  drawStatue();
+  drawPlayer();
+
+  ctx.restore();
+  return { shX, shY };
+}
+
+function afterLight(shX, shY) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of LAMPS) {
+    if (l.dead || l.level <= 0.02) continue;
+    const x = l.x - cam.x + shX, y = l.y - cam.y + shY;
+    if (x < -30 || y < -30 || x > VW + 30 || y > VH + 30) continue;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 26 * (0.6 + l.level));
+    g.addColorStop(0, l.red ? 'rgba(220,60,40,' + (0.5 * l.level) + ')' : 'rgba(255,250,235,' + (0.5 * l.level) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 26 * (0.6 + l.level), 0, 6.283); ctx.fill();
+    ctx.fillStyle = l.red ? 'rgba(255,120,90,0.55)' : 'rgba(255,252,240,0.6)';
+    ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+
+  const stx = statue.x - cam.x + shX, sty = statue.y - cam.y + shY;
+  if (stx > -80 && sty > -80 && stx < VW + 80 && sty < VH + 80) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(190,200,215,' + (0.06 + statue.jitter * 0.1) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(stx, sty, 17, 24, 0, 0, 6.283); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(-cam.x + shX, -cam.y + shY);
+  drawShadowBody();
+  ctx.restore();
+
+  if (player.lightOn && player.battery > 0 && player.blinking <= 0) {
+    const px = player.x - cam.x + shX, py = player.y - cam.y + shY;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(px + Math.cos(player.ang) * 12, py + Math.sin(player.ang) * 12, 0, px, py, 34);
+    g.addColorStop(0, 'rgba(255,248,220,0.5)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 34, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function postFX() {
+  ctx.drawImage(vigCv, 0, 0, VW, VH);
+
+  if (player.hurt > 0.01) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.2, VW / 2, VH / 2, Math.max(VW, VH) * 0.62);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(150,16,16,' + (0.55 * player.hurt) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+
+  if (statue.growl > 0.05) {
+    ctx.save();
+    const g = ctx.createLinearGradient(0, 0, 0, VH);
+    g.addColorStop(0, 'rgba(160,20,10,' + (0.16 * statue.growl) + ')');
+    g.addColorStop(0.5, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(160,20,10,' + (0.16 * statue.growl) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+
+  if (scanPattern) {
+    ctx.save();
+    ctx.fillStyle = scanPattern;
+    ctx.globalAlpha = 0.5;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+
+  if ((run.frame & 3) === 0) {
+    const img = nctx.createImageData(NOISE.width, NOISE.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = 110 + Math.random() * 145;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+    }
+    nctx.putImageData(img, 0, 0);
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = 0.055 + run.glitch * 0.14;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(NOISE, 0, 0, VW, VH);
+  ctx.restore();
+
+  const band = ((run.time * 42) % (VH + 120)) - 60;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const bg = ctx.createLinearGradient(0, band - 26, 0, band + 26);
+  bg.addColorStop(0, 'rgba(255,255,255,0)');
+  bg.addColorStop(0.5, 'rgba(200,215,235,' + (0.028 + run.glitch * 0.05) + ')');
+  bg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = bg; ctx.fillRect(0, band - 26, VW, 52);
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = run.glitch > 0.02 ? 0.09 : 0.035;
+  const off = run.glitch > 0.02 ? 3 : 1.5;
+  try { ctx.filter = 'saturate(2.6) hue-rotate(-24deg)'; } catch (e) { }
+  ctx.drawImage(cv, off * DPR, 0, cv.width, cv.height, 0, 0, VW, VH);
+  try { ctx.filter = 'saturate(2.6) hue-rotate(158deg)'; } catch (e) { }
+  ctx.drawImage(cv, -off * DPR, 0, cv.width, cv.height, 0, 0, VW, VH);
+  ctx.filter = 'none';
+  ctx.restore();
+
+  if (run.glitch > 0.15) {
+    const rows = 1 + Math.floor(run.glitch * 3);
+    for (let i = 0; i < rows; i++) {
+      const y = Math.random() * VH, h = 2 + Math.random() * 7;
+      ctx.save();
+      ctx.globalAlpha = 0.45 * run.glitch;
+      ctx.drawImage(cv, 0, Math.floor(y * DPR), cv.width, Math.floor(h * DPR), (Math.random() - 0.5) * 16, y, VW, h);
+      ctx.restore();
+    }
+  }
+
+  if (player.blinking > 0) {
+    const k = 1 - Math.abs(player.blinking / (CFG.blinkLockMs / 1000) * 2 - 1);
+    const h = VH * 0.52 * k;
+    const g1 = ctx.createLinearGradient(0, 0, 0, h);
+    g1.addColorStop(0, 'rgba(0,0,0,0.98)');
+    g1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, VW, h);
+    const g2 = ctx.createLinearGradient(0, VH, 0, VH - h);
+    g2.addColorStop(0, 'rgba(0,0,0,0.98)');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, VH - h, VW, h);
+    ctx.fillStyle = 'rgba(0,0,0,' + (0.55 * k) + ')'; ctx.fillRect(0, 0, VW, VH);
+  }
+
+  if (run.flash > 0.01) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(180,200,230,' + (run.flash * 0.4) + ')';
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+}
+
+function bar(x, y, w, h, v, col, bg, warn) {
+  ctx.fillStyle = bg || 'rgba(255,255,255,0.07)';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = col;
+  ctx.fillRect(x, y, w * UTIL.clamp(v, 0, 1), h);
+  if (warn) {
+    ctx.strokeStyle = 'rgba(255,90,60,' + (0.4 + 0.4 * Math.sin(run.time * 10)) + ')';
+    ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+}
+
+function label(x, y, text, col, size, align) {
+  ctx.font = '700 ' + (size || 10) + 'px "Consolas","Segoe UI Mono",monospace';
+  ctx.textAlign = align || 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillText(text, x + 1, y + 1);
+  ctx.fillStyle = col || 'rgba(206,214,226,0.92)';
+  ctx.fillText(text, x, y);
+}
+
+function drawHUD() {
+  const pad = 18;
+  const room = roomOfWorld(player.x, player.y);
+  label(pad + 2, 30, 'СЕКТОР ' + (room ? room.code : '—'), 'rgba(255,255,255,0.34)', 11);
+  label(pad + 2, 46, room ? room.name : 'НЕИЗВЕСТНЫЙ УЧАСТОК', room && room.danger ? 'rgba(255,140,110,0.95)' : 'rgba(214,222,234,0.9)', 15);
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, 54); ctx.lineTo(pad + 200, 54); ctx.stroke();
+
+  const bw = 168, bh = 7;
+  const hx = pad, hy = VH - pad - 108;
+  label(hx, hy - 8, 'ЗДОРОВЬЕ', 'rgba(255,150,130,0.8)', 9);
+  bar(hx, hy, bw, bh, player.hp / CFG.healthMax, 'rgba(210,60,50,0.92)', null, player.hp < 34);
+  label(hx, hy + 22, 'ВЫНОСЛИВОСТЬ', 'rgba(180,196,220,0.75)', 9);
+  bar(hx, hy + 28, bw, bh - 1, player.stamina / CFG.staminaMax, player.running ? 'rgba(240,200,90,0.92)' : 'rgba(140,180,220,0.85)');
+
+  const px = pad, py = VH - pad - 22;
+  label(px, py - 34, 'ЧИСТОТА СЕКТОРА', 'rgba(160,210,180,0.8)', 10);
+  ctx.font = '700 32px "Consolas",monospace';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = run.pct >= 100 ? 'rgba(150,255,190,0.98)' : 'rgba(226,236,244,0.96)';
+  ctx.fillText(run.pct.toFixed(1) + '%', px, py);
+  ctx.font = '700 11px "Consolas",monospace';
+  ctx.fillStyle = 'rgba(150,160,175,0.8)';
+  ctx.fillText(run.cleaned + ' / ' + contaminants.length, px + 84, py);
+  bar(px, py + 8, 168, 6, run.pct / 100, 'rgba(120,224,168,0.95)');
+
+  const mx = VW / 2 - 110, my = VH - pad - 28;
+  label(mx, my - 26, 'ХИМИЯ', player.detergent < 12 ? 'rgba(255,140,110,0.9)' : 'rgba(150,220,190,0.8)', 9);
+  bar(mx, my - 18, 220, 8, player.detergent / CFG.detergentMax, 'rgba(90,210,160,0.95)', null, player.detergent < 12);
+  label(mx, my + 4, player.lightOn ? 'ФОНАРИК · ВКЛ [F]' : 'ФОНАРИК · ВЫКЛ [F]', player.battery < 15 ? 'rgba(255,140,110,0.9)' : 'rgba(230,200,120,0.8)', 9);
+  bar(mx, my + 10, 220, 8, player.battery / CFG.batteryMax, player.lightOn ? 'rgba(255,224,130,0.98)' : 'rgba(120,116,100,0.7)', null, player.battery < 15);
+
+  const nx = VW - pad - 190, ny = VH - pad - 40;
+  label(nx, ny - 10, 'МОРГАНИЕ', player.blink < 0.28 ? 'rgba(255,120,90,0.95)' : 'rgba(200,212,228,0.8)', 9);
+  const eyeW = 44, eyeH = 18, ex = nx + 140, ey = ny - 26;
+  ctx.strokeStyle = 'rgba(220,230,245,0.65)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.ellipse(ex + eyeW / 2, ey + eyeH / 2, eyeW / 2, eyeH / 2, 0, 0, 6.283); ctx.stroke();
+  const close = 1 - UTIL.clamp(player.blink, 0, 1);
+  ctx.fillStyle = 'rgba(6,8,12,0.92)';
+  ctx.fillRect(ex + 1, ey + 1, eyeW - 2, (eyeH - 2) * close * 0.5);
+  ctx.fillRect(ex + 1, ey + eyeH - 1 - (eyeH - 2) * close * 0.5, eyeW - 2, (eyeH - 2) * close * 0.5);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = player.blink < 0.28 ? 'rgba(255,90,60,0.9)' : 'rgba(180,210,255,0.75)';
+  ctx.beginPath(); ctx.arc(ex + eyeW / 2 + Math.cos(player.ang) * 4, ey + eyeH / 2 + Math.sin(player.ang) * 3, Math.max(0.4, 3.4 * (1 - close * 0.7)), 0, 6.283); ctx.fill();
+  ctx.restore();
+  bar(nx, ny, 128, 7, player.blink, player.blink < 0.28 ? 'rgba(255,110,80,0.95)' : 'rgba(190,208,230,0.9)', null, player.blink < 0.2);
+
+  label(nx, ny + 22, player.noise > CFG.shadowAggroNoise ? 'ШУМ · ПРИВЛЕКАЕТ ТЕНЬ' : 'ШУМ', player.noise > CFG.shadowAggroNoise ? 'rgba(255,150,90,0.95)' : 'rgba(170,180,196,0.75)', 9);
+  bar(nx, ny + 28, 128, 6, player.noise, player.noise > CFG.shadowAggroNoise ? 'rgba(255,140,60,0.95)' : 'rgba(150,160,178,0.75)', null, player.noise > CFG.shadowAggroNoise);
+
+  label(VW - pad, 30, UTIL.fmtTime(run.time), 'rgba(214,222,234,0.85)', 15, 'right');
+  label(VW - pad, 46, 'ВРЕМЯ СМЕНЫ', 'rgba(150,160,175,0.7)', 9, 'right');
+
+  const dstatue = UTIL.dist(player.x, player.y, statue.x, statue.y);
+  const statTxt = statue.seen ? 'SCP-173 · УДЕРЖАН В ЛУЧЕ' : (dstatue < 420 ? 'SCP-173 · ДВИЖЕНИЕ РЯДОМ' : 'SCP-173 · ВНЕ НАБЛЮДЕНИЯ');
+  const statCol = statue.seen ? 'rgba(140,220,255,0.9)' : (dstatue < 420 ? 'rgba(255,90,60,' + (0.7 + 0.3 * Math.sin(run.time * 12)) + ')' : 'rgba(190,150,90,0.8)');
+  label(VW / 2, 26, statTxt, statCol, 11, 'center');
+  const shd = UTIL.dist(player.x, player.y, shadow.x, shadow.y);
+  label(VW / 2, 42, shd < 320 ? 'ТЕНЬ · БЛИЗКО' : 'ТЕНЬ · ФОН', shd < 320 ? 'rgba(210,150,255,' + (0.7 + 0.3 * Math.sin(run.time * 9)) + ')' : 'rgba(140,150,168,0.6)', 10, 'center');
+
+  let obj;
+  if (run.pct >= 100) obj = elevator.arrived ? 'ВОЙДИ В КАБИНУ И НАЖМИ E' : 'ВЫЗОВ ЛИФТА E-7 · НАЖМИ E';
+  else if (player.detergent <= 0) obj = 'ХИМИЯ ПУСТА · СТАНЦИЯ В ПОДСОБКЕ C-1';
+  else if (player.battery <= 0) obj = 'ФОНАРИК СЕЛ · ЯЩИК БАТАРЕЙ A-1';
+  else obj = 'ОЧИСТИТЬ ЗАГРЯЗНЕНИЯ · УДЕРЖИВАЙ ЛКМ';
+  label(VW / 2, VH - 92, obj, run.pct >= 100 ? 'rgba(150,255,190,0.95)' : 'rgba(200,212,228,0.75)', 11, 'center');
+
+  if (run.hintT > 0) {
+    ctx.save();
+    ctx.globalAlpha = UTIL.clamp(run.hintT, 0, 1);
+    label(VW / 2, VH - 114, run.hint, 'rgba(255,220,150,0.95)', 13, 'center');
+    ctx.restore();
+  }
+
+  const it = nearestInteractable();
+  if (it) {
+    const tx = it.kind === 'door' ? it.obj.px : it.kind === 'station' ? it.obj.x : (elevator.tx + elevator.w / 2) * T;
+    const ty = it.kind === 'door' ? it.obj.py : it.kind === 'station' ? it.obj.y : (elevator.ty + elevator.h / 2) * T;
+    const sx = tx - cam.x, sy = ty - cam.y - 34;
+    const txt = '[E] ' + (it.kind === 'door' ? it.label + it.state : it.label + ' · ' + it.state);
+    ctx.font = '700 11px "Consolas",monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(txt).width + 16;
+    ctx.fillStyle = 'rgba(6,8,12,0.82)';
+    ctx.fillRect(sx - w / 2, sy - 15, w, 20);
+    ctx.strokeStyle = 'rgba(180,200,230,0.28)'; ctx.lineWidth = 1;
+    ctx.strokeRect(sx - w / 2 + 0.5, sy - 14.5, w - 1, 19);
+    ctx.fillStyle = 'rgba(226,236,248,0.95)';
+    ctx.fillText(txt, sx, sy - 5);
+    ctx.strokeStyle = 'rgba(226,236,248,0.5)';
+    ctx.beginPath(); ctx.moveTo(sx, sy + 5); ctx.lineTo(sx, sy + 12); ctx.stroke();
+  }
+
+  if (run.pct >= 100) {
+    const exx = (elevator.tx + elevator.w / 2) * T, eyy = (elevator.ty + elevator.h / 2) * T;
+    const a = Math.atan2(eyy - player.y, exx - player.x);
+    const cxp = VW / 2 + Math.cos(a) * 96, cyp = VH / 2 + Math.sin(a) * 96;
+    ctx.save();
+    ctx.translate(cxp, cyp); ctx.rotate(a);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(140,255,190,0.8)';
+    ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-6, -7); ctx.lineTo(-2, 0); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    label(cxp, cyp + 26, Math.round(UTIL.dist(player.x, player.y, exx, eyy) / 8) + 'м', 'rgba(150,255,190,0.75)', 9, 'center');
+  }
+
+  if (player.hp < 34) {
+    ctx.save();
+    ctx.globalAlpha = 0.4 + 0.25 * Math.sin(run.time * 5);
+    label(VW / 2, 66, 'КРИТИЧЕСКОЕ СОСТОЯНИЕ', 'rgba(255,80,60,0.95)', 12, 'center');
+    ctx.restore();
+  }
+  if (AUDIO.isMuted()) label(VW - pad, VH - pad - 70, 'ЗВУК ВЫКЛЮЧЕН [M]', 'rgba(180,190,205,0.6)', 9, 'right');
+}
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    const drag = Math.pow(0.03, dt);
+    p.vx *= drag; p.vy *= drag;
+  }
+}
+
+const SCREENS = {
+  start: document.getElementById('scrStart'),
+  pause: document.getElementById('scrPause'),
+  dead: document.getElementById('scrDead'),
+  win: document.getElementById('scrWin'),
+};
+
+function statBlock(el, rows) {
+  el.innerHTML = rows.map(([k, v]) => '<div class="stat">' + k + '<b>' + v + '</b></div>').join('');
+}
+
+function showScreen(name) {
+  for (const k in SCREENS) SCREENS[k].classList.toggle('on', k === name);
+  if (name === 'dead') {
+    document.getElementById('deadTitle').textContent = run.deathCause.indexOf('173') >= 0 ? 'SCP-173 · КОНТАКТ' : 'СЕКТОР D-4 · ИНЦИДЕНТ';
+    document.getElementById('deadCause').textContent = run.deathCause;
+    statBlock(document.getElementById('deadStats'), [
+      ['ВРЕМЯ В СЕКТОРЕ', UTIL.fmtTime(run.time)],
+      ['ОЧИЩЕНО', run.cleaned + ' / ' + contaminants.length],
+      ['ЧИСТОТА', run.pct.toFixed(1) + '%'],
+      ['РЫВКОВ СТАТУИ', run.statueMoves],
+      ['КАСАНИЙ ТЕНИ', run.shadowHits],
+      ['МОРГАНИЙ', player.blinks],
+    ]);
+  }
+  if (name === 'win') {
+    statBlock(document.getElementById('winStats'), [
+      ['ВРЕМЯ СМЕНЫ', UTIL.fmtTime(run.time)],
+      ['ЗАГРЯЗНЕНИЙ', contaminants.length],
+      ['МОРГАНИЙ', player.blinks],
+      ['РЫВКОВ СТАТУИ', run.statueMoves],
+      ['КАСАНИЙ ТЕНИ', run.shadowHits],
+      ['ПРОБЕГ, М', Math.round(player.dist / 8)],
+    ]);
+  }
+}
+
+function togglePause() {
+  if (run.state === 'play') {
+    run.state = 'paused';
+    showScreen('pause');
+    AUDIO.setMop(0); AUDIO.setSpray(0); AUDIO.setAlarm(0); AUDIO.refill(false);
+  } else if (run.state === 'paused') {
+    run.state = 'play';
+    showScreen(null);
+  }
+}
+
+function restart() {
+  initRun((Math.random() * 1e9) | 0);
+  run.state = 'play';
+  run.hint = 'СМЕНА НАЧАТА · 02:41'; run.hintT = 3.4;
+  showScreen(null);
+  AUDIO.start();
+  AUDIO.ui();
+}
+
+function finishRun(kind) {
+  if (kind === 'win') {
+    run.state = 'win';
+    AUDIO.win(); AUDIO.setMop(0); AUDIO.setSpray(0); AUDIO.setAlarm(0); AUDIO.setShadow(0);
+    showScreen('win');
+  }
+}
+
+function update(dt) {
+  run.time += dt;
+  updatePlayer(dt);
+  updateDoors(dt);
+  updateCleaning(dt);
+  updateStatue(dt);
+  updateShadow(dt);
+  updateLamps(dt);
+  updateElevator(dt);
+  updateParticles(dt);
+
+  const edge = !!player.ePress;
+  player.ePress = false;
+  if (edge || keys['e']) doInteract(dt, edge);
+  else AUDIO.refill(false);
+
+  run.shake = Math.max(0, run.shake - dt * 26);
+  run.flash = Math.max(0, run.flash - dt * 1.7);
+  run.glitch = Math.max(0, run.glitch - dt * 2.6);
+  run.hintT = Math.max(0, run.hintT - dt * 0.45);
+
+  const dstatue = UTIL.dist(player.x, player.y, statue.x, statue.y);
+  const alarm = UTIL.clamp(statue.growl * 0.9 + (player.hp < 30 ? 0.45 : 0) + (dstatue < 150 && !statue.seen ? 0.5 : 0), 0, 1);
+  AUDIO.setAlarm(alarm);
+  AUDIO.droneTo(0.55 + alarm * 0.45);
+}
+
+function updateCamera(dt) {
+  const lx = player.x + Math.cos(player.ang) * 84, ly = player.y + Math.sin(player.ang) * 84;
+  const tx = lx - VW / 2, ty = ly - VH / 2;
+  const k = 1 - Math.pow(0.0004, dt);
+  cam.x = UTIL.lerp(cam.x, tx, k);
+  cam.y = UTIL.lerp(cam.y, ty, k);
+  cam.x = mapCv.width > VW ? UTIL.clamp(cam.x, 0, mapCv.width - VW) : (mapCv.width - VW) / 2;
+  cam.y = mapCv.height > VH ? UTIL.clamp(cam.y, 0, mapCv.height - VH) : (mapCv.height - VH) / 2;
+}
+
+function render(dt) {
+  const { shX, shY } = renderWorld();
+  buildLight();
+  ctx.save();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(LM, 0, 0, LM.width, LM.height, 0, 0, VW, VH);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+  afterLight(shX, shY);
+  postFX();
+  if (run.state === 'play' || run.state === 'paused') drawHUD();
+}
+
+let lastT = 0;
+function frame(now) {
+  const dt = lastT ? UTIL.clamp((now - lastT) / 1000, 0, 0.05) : 0.016;
+  lastT = now;
+  run.frame = (run.frame | 0) + 1;
+  if (run.state === 'play') update(dt);
+  else if (run.state === 'menu' || run.state === 'dead' || run.state === 'win') {
+    updateLamps(dt);
+    updateParticles(dt);
+    run.shake = Math.max(0, run.shake - dt * 26);
+    run.glitch = Math.max(0, run.glitch - dt * 1.4);
+    if (run.state !== 'menu') { shadow.pulse = UTIL.lerp(shadow.pulse, 0, dt); }
+  }
+  updateCamera(run.state === 'paused' ? 0.0001 : dt);
+  render(dt);
+  requestAnimationFrame(frame);
+}
+
+document.getElementById('btnStart').addEventListener('click', () => { AUDIO.start(); restart(); });
+document.getElementById('btnResume').addEventListener('click', () => togglePause());
+document.getElementById('btnRestartP').addEventListener('click', () => restart());
+document.getElementById('btnRetry').addEventListener('click', () => restart());
+document.getElementById('btnAgain').addEventListener('click', () => restart());
+
+resize();
+initRun(20261221);
+showScreen('start');
+requestAnimationFrame((t) => { lastT = t; frame(t); });
+</script>
+</body>
+</html>
